@@ -1,0 +1,1901 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>GLITCH 2027 — Spot the Odd Year</title>
+  <meta name="description" content="Find the odd year before the midnight clock dies. 20 seconds, rising glitches, zero mercy.">
+  <meta name="theme-color" content="#07070d">
+
+  <!-- Open Graph / WhatsApp Preview Tags -->
+  <meta property="og:title" content="GLITCH 2027 — Spot the Odd Year">
+  <meta property="og:description" content="Find the odd year before the midnight clock dies. Can you beat the 2027 glitch?">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="GLITCH 2027 — Spot the Odd Year">
+  <meta name="twitter:description" content="Find the odd year before the midnight clock dies.">
+
+  <style>
+    :root {
+      --bg: #07070d;
+      --bg-elevated: #0e101c;
+      --bg-tile: #111424;
+      --bg-tile-hover: #171b30;
+      --gold: #ffd447;
+      --gold-glow: rgba(255, 212, 71, 0.38);
+      --cyan: #00f0ff;
+      --cyan-glow: rgba(0, 240, 255, 0.35);
+      --danger: #ff2e5c;
+      --danger-glow: rgba(255, 46, 92, 0.45);
+      --text: #f3f6ff;
+      --muted: #8a94b8;
+      --border: rgba(0, 240, 255, 0.18);
+      --font-mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", "Roboto Mono", Menlo, Consolas, monospace;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      touch-action: manipulation;
+    }
+
+    /* Ambient obsidian radial glow + subtle scanlines */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(0, 240, 255, 0.08), transparent 52%),
+        radial-gradient(circle at 50% 88%, rgba(255, 212, 71, 0.07), transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .scanlines {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 90;
+      background: repeating-linear-gradient(
+        to bottom,
+        rgba(255, 255, 255, 0) 0px,
+        rgba(255, 255, 255, 0) 2px,
+        rgba(0, 0, 0, 0.22) 3px,
+        rgba(0, 0, 0, 0.22) 4px
+      );
+      opacity: 0.45;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 80;
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      max-width: 480px;
+      height: 100dvh;
+      margin: 0 auto;
+      padding: env(safe-area-inset-top, 8px) 14px env(safe-area-inset-bottom, 6px);
+    }
+
+    .app-shell.shake {
+      animation: screen-shake 0.32s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+    }
+
+    @keyframes screen-shake {
+      0%, 100% { transform: translate3d(0, 0, 0); }
+      15% { transform: translate3d(-7px, 2px, 0); }
+      30% { transform: translate3d(7px, -3px, 0); }
+      45% { transform: translate3d(-5px, -2px, 0); }
+      60% { transform: translate3d(5px, 2px, 0); }
+      75% { transform: translate3d(-3px, 1px, 0); }
+    }
+
+    /* Top bar (shared mute + mini brand) */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      height: 40px;
+      padding-top: 4px;
+    }
+
+    .brand-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .brand-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gold);
+      box-shadow: 0 0 10px var(--gold);
+      animation: pulse-dot 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+
+    .mute-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(14, 16, 28, 0.85);
+      color: var(--text);
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, transform 0.1s;
+    }
+
+    .mute-btn:active {
+      transform: scale(0.93);
+    }
+
+    .mute-btn.muted {
+      color: var(--muted);
+      border-color: rgba(138, 148, 184, 0.2);
+    }
+
+    /* Screens */
+    .screen {
+      flex: 1;
+      min-height: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      width: 100%;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* START SCREEN */
+    .start-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(12px, 2.5dvh, 20px);
+      padding: clamp(16px, 3dvh, 26px) 18px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, rgba(17, 20, 36, 0.92), rgba(9, 10, 18, 0.96));
+      border: 1px solid rgba(0, 240, 255, 0.24);
+      box-shadow: 0 0 40px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .challenge-banner {
+      display: none;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: linear-gradient(90deg, rgba(255, 212, 71, 0.14), rgba(0, 240, 255, 0.14));
+      border: 1px solid rgba(255, 212, 71, 0.55);
+      box-shadow: 0 0 18px rgba(255, 212, 71, 0.2);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.35;
+      letter-spacing: 0.02em;
+    }
+
+    .challenge-banner.visible {
+      display: block;
+    }
+
+    .title-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .year-badge {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.22em;
+      color: var(--cyan);
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(0, 240, 255, 0.32);
+      background: rgba(0, 240, 255, 0.07);
+      text-transform: uppercase;
+    }
+
+    .game-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: clamp(2.15rem, 9.5vw, 3.1rem);
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1;
+      color: var(--text);
+      text-shadow:
+        -2px 0 var(--cyan),
+        2px 0 var(--gold),
+        0 0 22px rgba(0, 240, 255, 0.35);
+      animation: title-glitch 4s infinite;
+    }
+
+    .game-title span {
+      color: var(--gold);
+    }
+
+    @keyframes title-glitch {
+      0%, 92%, 100% { transform: skewX(0deg); }
+      93% { transform: skewX(-4deg); text-shadow: -3px 0 var(--danger), 3px 0 var(--cyan); }
+      95% { transform: skewX(3deg); text-shadow: 2px 0 var(--gold), -2px 0 var(--cyan); }
+      97% { transform: skewX(0deg); }
+    }
+
+    .hook-line {
+      margin: 0;
+      color: var(--muted);
+      font-size: clamp(0.88rem, 3.5vw, 0.98rem);
+      line-height: 1.4;
+      max-width: 300px;
+    }
+
+    .input-group {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      text-align: left;
+    }
+
+    .input-label {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding-left: 2px;
+    }
+
+    .name-input {
+      width: 100%;
+      height: 46px;
+      padding: 0 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      background: rgba(7, 7, 13, 0.85);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .name-input::placeholder {
+      color: rgba(138, 148, 184, 0.45);
+      font-weight: 500;
+      letter-spacing: 0.04em;
+    }
+
+    .name-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      border: none;
+      border-radius: 14px;
+      font-family: var(--font-mono);
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.1s, box-shadow 0.15s, filter 0.15s;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-primary {
+      height: 54px;
+      font-size: 1.15rem;
+      color: #07070d;
+      background: linear-gradient(135deg, var(--gold) 0%, #ffb703 100%);
+      box-shadow: 0 0 26px var(--gold-glow), 0 6px 0 #b87e00;
+      margin-bottom: 4px;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.06);
+    }
+
+    .btn-cyan {
+      height: 46px;
+      font-size: 0.88rem;
+      color: #07070d;
+      background: linear-gradient(135deg, var(--cyan) 0%, #00b8d9 100%);
+      box-shadow: 0 0 20px var(--cyan-glow);
+    }
+
+    .btn-outline {
+      height: 44px;
+      font-size: 0.84rem;
+      color: var(--text);
+      background: rgba(17, 20, 36, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.32);
+    }
+
+    .btn-ghost {
+      height: 40px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      background: transparent;
+      border: 1px solid rgba(138, 148, 184, 0.25);
+    }
+
+    .rules-strip {
+      display: flex;
+      justify-content: space-between;
+      width: 100%;
+      padding-top: 4px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+
+    .rules-strip strong {
+      color: var(--cyan);
+    }
+
+    /* GAME SCREEN */
+    #screen-game {
+      justify-content: space-between;
+      padding: 4px 0 6px;
+      gap: 8px;
+    }
+
+    .hud {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(14, 16, 28, 0.9);
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+
+    .hud-level-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .hud-label {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .hud-level {
+      font-family: var(--font-mono);
+      font-size: 1.35rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      color: var(--cyan);
+      line-height: 1.1;
+    }
+
+    .hud-timer-wrap {
+      position: relative;
+      text-align: right;
+    }
+
+    .hud-timer {
+      font-family: var(--font-mono);
+      font-size: clamp(1.5rem, 6.5vw, 1.9rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      color: var(--gold);
+      text-shadow: 0 0 14px var(--gold-glow);
+      line-height: 1.05;
+      transition: color 0.12s;
+    }
+
+    .hud-timer.danger {
+      color: var(--danger);
+      text-shadow: 0 0 18px var(--danger-glow);
+      animation: timer-pulse 0.45s ease-in-out infinite alternate;
+    }
+
+    @keyframes timer-pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .penalty-pop {
+      position: absolute;
+      right: 0;
+      top: 100%;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: var(--danger);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .penalty-pop.show {
+      animation: float-penalty 0.65s ease-out forwards;
+    }
+
+    @keyframes float-penalty {
+      0% { opacity: 1; transform: translateY(-4px); }
+      100% { opacity: 0; transform: translateY(14px); }
+    }
+
+    .directive-bar {
+      width: 100%;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.06);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      font-family: var(--font-mono);
+      font-size: clamp(0.84rem, 3.6vw, 0.98rem);
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .directive-bar .target-token {
+      color: var(--gold);
+      text-shadow: 0 0 10px var(--gold-glow);
+    }
+
+    .board-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .grid-board {
+      width: min(92vw, 52dvh, 420px);
+      height: min(92vw, 52dvh, 420px);
+      display: grid;
+      gap: 7px;
+      padding: 8px;
+      border-radius: 18px;
+      background: rgba(12, 14, 24, 0.9);
+      border: 1px solid rgba(0, 240, 255, 0.22);
+      box-shadow: 0 0 32px rgba(0, 0, 0, 0.65), inset 0 0 24px rgba(0, 240, 255, 0.04);
+    }
+
+    .grid-board[data-size="3"] { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 9px; }
+    .grid-board[data-size="4"] { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; }
+    .grid-board[data-size="5"] { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; }
+    .grid-board[data-size="6"] { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); gap: 5px; }
+
+    .tile {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 240, 255, 0.16);
+      background: var(--bg-tile);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      padding: 0;
+      overflow: hidden;
+      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    }
+
+    .grid-board[data-size="3"] .tile { font-size: clamp(1.35rem, 6vw, 1.95rem); }
+    .grid-board[data-size="4"] .tile { font-size: clamp(1.05rem, 4.6vw, 1.5rem); }
+    .grid-board[data-size="5"] .tile { font-size: clamp(0.86rem, 3.7vw, 1.18rem); border-radius: 9px; }
+    .grid-board[data-size="6"] .tile { font-size: clamp(0.74rem, 3.1vw, 0.98rem); border-radius: 8px; }
+
+    .tile:active {
+      transform: scale(0.93);
+    }
+
+    .tile.correct-flash {
+      background: rgba(0, 240, 255, 0.28) !important;
+      border-color: var(--cyan) !important;
+      color: var(--gold) !important;
+      box-shadow: 0 0 18px var(--cyan-glow);
+    }
+
+    .tile.wrong-flash {
+      background: rgba(255, 46, 92, 0.34) !important;
+      border-color: var(--danger) !important;
+      color: #ffffff !important;
+      box-shadow: 0 0 18px var(--danger-glow);
+    }
+
+    .tile.glitch-jitter {
+      animation: tile-glitch 1.8s infinite steps(2, end);
+    }
+
+    @keyframes tile-glitch {
+      0%, 88%, 100% { filter: none; }
+      90% { filter: hue-rotate(25deg); transform: translateX(1px); }
+      94% { filter: hue-rotate(-25deg); transform: translateX(-1px); }
+    }
+
+    .timer-bar-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .timer-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, var(--cyan), var(--gold));
+      transform-origin: left center;
+      transition: background 0.2s;
+    }
+
+    .timer-bar-fill.danger {
+      background: var(--danger);
+    }
+
+    /* REVIVE MODAL OVERLAY */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(5, 5, 10, 0.84);
+      backdrop-filter: blur(8px);
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 360px;
+      padding: 24px 20px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, #13162a, #090a14);
+      border: 1px solid rgba(255, 46, 92, 0.55);
+      box-shadow: 0 0 40px rgba(255, 46, 92, 0.22);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-badge {
+      align-self: center;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: var(--danger);
+      background: rgba(255, 46, 92, 0.12);
+      border: 1px solid rgba(255, 46, 92, 0.4);
+    }
+
+    .modal-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: var(--text);
+    }
+
+    .modal-sub {
+      margin: 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    /* END SCREEN */
+    .end-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(10px, 1.8dvh, 14px);
+      padding: clamp(14px, 2.2dvh, 20px) 16px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, rgba(17, 20, 36, 0.94), rgba(8, 9, 16, 0.98));
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      box-shadow: 0 0 36px rgba(0, 240, 255, 0.1);
+    }
+
+    .rank-pill {
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #07070d;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+      box-shadow: 0 0 18px rgba(0, 240, 255, 0.28);
+    }
+
+    .end-player {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.84rem;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .stats-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .stat-box {
+      padding: 10px 8px;
+      border-radius: 12px;
+      background: rgba(7, 7, 13, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .stat-val {
+      font-family: var(--font-mono);
+      font-size: clamp(1.45rem, 6vw, 1.9rem);
+      font-weight: 900;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+    }
+
+    .stat-val.gold { color: var(--gold); }
+    .stat-val.cyan { color: var(--cyan); }
+
+    .stat-lbl {
+      margin-top: 3px;
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .fun-fact {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(255, 212, 71, 0.07);
+      border: 1px solid rgba(255, 212, 71, 0.24);
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--gold);
+      letter-spacing: 0.02em;
+    }
+
+    .end-actions {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    /* Toast feedback */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 76px;
+      transform: translateX(-50%) translateY(16px);
+      z-index: 95;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(14, 16, 28, 0.96);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Footer Sponsor + Monetization Slot (Zero Layout Shift) */
+    .site-footer {
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      width: 100%;
+      padding-top: 2px;
+    }
+
+    #sponsor-slot {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    #sponsor-slot:empty {
+      display: none;
+    }
+
+    #ad-slot-bottom {
+      width: 100%;
+      height: 56px;
+      min-height: 56px;
+      max-height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    #ad-slot-bottom:empty {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="scanlines" aria-hidden="true"></div>
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <div class="app-shell" id="app-shell">
+    <!-- Top bar -->
+    <header class="topbar">
+      <div class="brand-chip">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>GLITCH // 2027</span>
+      </div>
+      <button type="button" class="mute-btn" id="mute-btn" aria-label="Toggle Sound" title="Toggle Sound">
+        <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+        </svg>
+        <svg id="icon-sound-off" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+          <line x1="23" y1="9" x2="17" y2="15"></line>
+          <line x1="17" y1="9" x2="23" y2="15"></line>
+        </svg>
+      </button>
+    </header>
+
+    <!-- START SCREEN -->
+    <main class="screen active" id="screen-start">
+      <section class="start-card">
+        <div class="challenge-banner" id="challenge-banner" role="status"></div>
+
+        <div class="title-wrap">
+          <span class="year-badge">MIDNIGHT PROTOCOL</span>
+          <h1 class="game-title">GLITCH <span>2027</span></h1>
+        </div>
+
+        <p class="hook-line">Find the odd year before the midnight clock dies</p>
+
+        <div class="input-group">
+          <label class="input-label" for="player-name">CALLSIGN (OPTIONAL)</label>
+          <input
+            type="text"
+            id="player-name"
+            class="name-input"
+            maxlength="12"
+            autocomplete="nickname"
+            placeholder="ENTER NAME..."
+          >
+        </div>
+
+        <button type="button" class="btn btn-primary" id="btn-play">PLAY</button>
+
+        <div class="rules-strip">
+          <span>CLOCK: <strong>20.000s</strong></span>
+          <span>MISS: <strong>-2.0s</strong></span>
+          <span>REVIVE: <strong>1x (+5s)</strong></span>
+        </div>
+      </section>
+    </main>
+
+    <!-- GAMEPLAY SCREEN -->
+    <main class="screen" id="screen-game" aria-live="polite">
+      <div class="hud">
+        <div class="hud-level-wrap">
+          <span class="hud-label">LEVEL</span>
+          <span class="hud-level" id="hud-level">01</span>
+        </div>
+        <div class="hud-timer-wrap">
+          <div class="hud-timer" id="hud-timer">20.000</div>
+          <div class="penalty-pop" id="penalty-pop">-2.0s</div>
+        </div>
+      </div>
+
+      <div class="timer-bar-track" aria-hidden="true">
+        <div class="timer-bar-fill" id="timer-bar-fill"></div>
+      </div>
+
+      <div class="directive-bar" id="directive-bar">
+        FIND <span class="target-token">2027</span>
+      </div>
+
+      <div class="board-stage">
+        <div class="grid-board" id="grid-board" data-size="3" role="grid"></div>
+      </div>
+    </main>
+
+    <!-- END SCREEN -->
+    <main class="screen" id="screen-end">
+      <section class="end-card">
+        <div class="rank-pill" id="end-rank">Stuck in 2026</div>
+        <p class="end-player" id="end-player">RUN COMPLETE</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <div class="stat-val gold" id="end-level">1</div>
+            <div class="stat-lbl">LEVEL REACHED</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-val cyan" id="end-time">20.00s</div>
+            <div class="stat-lbl">TOTAL TIME</div>
+          </div>
+        </div>
+
+        <div class="fun-fact">2027 is a prime number • Starts Friday</div>
+
+        <div class="end-actions">
+          <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
+          <button type="button" class="btn btn-outline" id="btn-story">SAVE 9:16 STORY CARD</button>
+          <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- FOOTER SPONSOR & AD SLOTS -->
+    <footer class="site-footer">
+      <div id="sponsor-slot"><!-- OPTIONAL SPONSOR TEXT BADGE HERE --></div>
+      <div id="ad-slot-bottom"><!-- PASTE MONETAG/ADSTERRA BANNER CODE HERE --></div>
+    </footer>
+  </div>
+
+  <!-- ONE-TIME REVIVE MODAL -->
+  <div class="modal-overlay" id="revive-modal" role="dialog" aria-modal="true" aria-labelledby="revive-title">
+    <div class="modal-card">
+      <span class="modal-badge">00.000s // CLOCK DEAD</span>
+      <h2 class="modal-title" id="revive-title">LAST CHANCE</h2>
+      <p class="modal-sub">Inject a one-time midnight surge for <strong>+5.0 seconds</strong> and keep climbing from Level <span id="revive-level-num">1</span>.</p>
+      <button type="button" class="btn btn-primary" id="btn-revive">REVIVE (+5s)</button>
+      <button type="button" class="btn btn-ghost" id="btn-skip-revive">NO THANKS, SHOW SCORE</button>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      /**
+       * Rewarded Revive Hook:
+       * Override `window.onReviveRequested` externally to open an ad link / rewarded slot,
+       * then invoke `grantRevive()` once the reward is confirmed.
+       */
+      if (typeof window.onReviveRequested !== "function") {
+        window.onReviveRequested = function (grantRevive) {
+          grantRevive();
+        };
+      }
+
+      const INITIAL_TIME_MS = 20000;
+      const PENALTY_MS = 2000;
+      const REVIVE_BONUS_MS = 5000;
+
+      // DOM Elements
+      const appShell = document.getElementById("app-shell");
+      const screenStart = document.getElementById("screen-start");
+      const screenGame = document.getElementById("screen-game");
+      const screenEnd = document.getElementById("screen-end");
+      const challengeBanner = document.getElementById("challenge-banner");
+      const nameInput = document.getElementById("player-name");
+      const btnPlay = document.getElementById("btn-play");
+      const muteBtn = document.getElementById("mute-btn");
+      const iconSoundOn = document.getElementById("icon-sound-on");
+      const iconSoundOff = document.getElementById("icon-sound-off");
+
+      const hudLevel = document.getElementById("hud-level");
+      const hudTimer = document.getElementById("hud-timer");
+      const penaltyPop = document.getElementById("penalty-pop");
+      const timerBarFill = document.getElementById("timer-bar-fill");
+      const directiveBar = document.getElementById("directive-bar");
+      const gridBoard = document.getElementById("grid-board");
+
+      const reviveModal = document.getElementById("revive-modal");
+      const reviveLevelNum = document.getElementById("revive-level-num");
+      const btnRevive = document.getElementById("btn-revive");
+      const btnSkipRevive = document.getElementById("btn-skip-revive");
+
+      const endRank = document.getElementById("end-rank");
+      const endPlayer = document.getElementById("end-player");
+      const endLevel = document.getElementById("end-level");
+      const endTime = document.getElementById("end-time");
+      const btnShare = document.getElementById("btn-share");
+      const btnStory = document.getElementById("btn-story");
+      const btnAgain = document.getElementById("btn-again");
+      const toastEl = document.getElementById("toast");
+
+      const confettiCanvas = document.getElementById("confetti-canvas");
+      const confettiCtx = confettiCanvas.getContext("2d");
+
+      // State
+      const state = {
+        phase: "start", // start | playing | revive | end
+        level: 1,
+        timeLeftMs: INITIAL_TIME_MS,
+        totalElapsedMs: 0,
+        lastFrameTs: 0,
+        rafId: 0,
+        reviveUsed: false,
+        revivePending: false,
+        muted: false,
+        targetIndex: -1,
+        lastTargetIndex: -1,
+        lockedInput: false,
+        lastTickSecond: null,
+        playerName: ""
+      };
+
+      // Restore name & mute state
+      try {
+        const savedName = localStorage.getItem("glitch2027_name");
+        if (savedName) nameInput.value = savedName.slice(0, 12);
+        if (localStorage.getItem("glitch2027_muted") === "1") {
+          state.muted = true;
+          updateMuteUI();
+        }
+      } catch (_) {}
+
+      // Ensure empty ad/sponsor slots stay hidden even if whitespace exists around comments
+      function syncOptionalSlotVisibility(el) {
+        if (!el) return;
+        const hasContent = el.children.length > 0 || el.textContent.trim().length > 0;
+        el.style.display = hasContent ? "" : "none";
+      }
+      syncOptionalSlotVisibility(document.getElementById("ad-slot-bottom"));
+      syncOptionalSlotVisibility(document.getElementById("sponsor-slot"));
+
+      // Parse URL Challenge Params (?c=NAME&l=LEVEL&t=TIME)
+      (function parseChallenge() {
+        const params = new URLSearchParams(window.location.search);
+        const c = (params.get("c") || "").trim().slice(0, 12);
+        const lRaw = params.get("l");
+        const tRaw = params.get("t");
+        const lvl = lRaw ? parseInt(lRaw, 10) : NaN;
+        const tm = tRaw ? parseFloat(tRaw) : NaN;
+
+        if (c && Number.isFinite(lvl) && lvl > 0 && Number.isFinite(tm) && tm >= 0) {
+          challengeBanner.textContent = `${c} hit Level ${lvl} in ${tm.toFixed(2)}s. Beat it?`;
+          challengeBanner.classList.add("visible");
+        }
+      })();
+
+      // =========================================================
+      // WEB AUDIO SYNTHESIZER (Zero external assets)
+      // =========================================================
+      let audioCtx = null;
+
+      function ensureAudio() {
+        if (state.muted) return null;
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) {
+          audioCtx = new Ctx();
+        }
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playCorrectSound(level) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const baseFreq = Math.min(920, 440 + level * 28);
+
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc1.type = "triangle";
+        osc2.type = "sine";
+
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.11);
+
+        osc2.frequency.setValueAtTime(baseFreq * 1.25, now + 0.03);
+        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2, now + 0.14);
+
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+
+        osc1.connect(gain);
+        osc2.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc1.start(now);
+        osc2.start(now + 0.02);
+        osc1.stop(now + 0.19);
+        osc2.stop(now + 0.19);
+      }
+
+      function playWrongSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const oscSub = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "sawtooth";
+        oscSub.type = "square";
+
+        osc.frequency.setValueAtTime(175, now);
+        osc.frequency.linearRampToValueAtTime(68, now + 0.22);
+
+        oscSub.frequency.setValueAtTime(118, now);
+        oscSub.frequency.linearRampToValueAtTime(52, now + 0.22);
+
+        gain.gain.setValueAtTime(0.18, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+
+        osc.connect(gain);
+        oscSub.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(now);
+        oscSub.start(now);
+        osc.stop(now + 0.25);
+        oscSub.stop(now + 0.25);
+      }
+
+      function playTickSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(980, now);
+        osc.frequency.exponentialRampToValueAtTime(620, now + 0.045);
+
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.055);
+      }
+
+      function playGameOverSound() {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.42);
+
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.45);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.46);
+      }
+
+      function updateMuteUI() {
+        muteBtn.classList.toggle("muted", state.muted);
+        iconSoundOn.style.display = state.muted ? "none" : "block";
+        iconSoundOff.style.display = state.muted ? "block" : "none";
+      }
+
+      muteBtn.addEventListener("click", () => {
+        state.muted = !state.muted;
+        updateMuteUI();
+        try {
+          localStorage.setItem("glitch2027_muted", state.muted ? "1" : "0");
+        } catch (_) {}
+        if (!state.muted) ensureAudio();
+      });
+
+      // =========================================================
+      // CONFETTI PARTICLE CANVAS
+      // =========================================================
+      const particles = [];
+      let confettiRunning = false;
+
+      function resizeConfetti() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        confettiCanvas.width = Math.floor(window.innerWidth * dpr);
+        confettiCanvas.height = Math.floor(window.innerHeight * dpr);
+        confettiCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+      window.addEventListener("resize", resizeConfetti);
+      resizeConfetti();
+
+      function spawnConfetti(originX, originY) {
+        const colors = ["#ffd447", "#00f0ff", "#ffffff", "#ffbe0b"];
+        for (let i = 0; i < 28; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 2.2 + Math.random() * 6.5;
+          particles.push({
+            x: originX,
+            y: originY,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 2.2,
+            size: 3 + Math.random() * 4.5,
+            color: colors[i % colors.length],
+            alpha: 1,
+            decay: 0.022 + Math.random() * 0.018,
+            rot: Math.random() * Math.PI,
+            vRot: (Math.random() - 0.5) * 0.28
+          });
+        }
+        if (!confettiRunning) {
+          confettiRunning = true;
+          requestAnimationFrame(stepConfetti);
+        }
+      }
+
+      function stepConfetti() {
+        confettiCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += 0.22;
+          p.vx *= 0.98;
+          p.rot += p.vRot;
+          p.alpha -= p.decay;
+
+          if (p.alpha <= 0) {
+            particles.splice(i, 1);
+            continue;
+          }
+
+          confettiCtx.save();
+          confettiCtx.globalAlpha = p.alpha;
+          confettiCtx.translate(p.x, p.y);
+          confettiCtx.rotate(p.rot);
+          confettiCtx.fillStyle = p.color;
+          confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.7);
+          confettiCtx.restore();
+        }
+
+        if (particles.length > 0) {
+          requestAnimationFrame(stepConfetti);
+        } else {
+          confettiRunning = false;
+        }
+      }
+
+      // =========================================================
+      // HELPERS & SCREEN MANAGEMENT
+      // =========================================================
+      let toastTimer = 0;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2300);
+      }
+
+      function setScreen(target) {
+        screenStart.classList.toggle("active", target === "start");
+        screenGame.classList.toggle("active", target === "game");
+        screenEnd.classList.toggle("active", target === "end");
+      }
+
+      function getRankTitle(level) {
+        if (level <= 2) return "Stuck in 2026";
+        if (level <= 4) return "Clock Watcher";
+        if (level <= 6) return "Glitch Hunter";
+        if (level <= 9) return "Midnight Sniper";
+        if (level <= 12) return "Quantum Eagle";
+        return "Prime Time Traveler";
+      }
+
+      function randItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      }
+
+      // =========================================================
+      // LEVEL GENERATION ("Spot the Odd Year")
+      // =========================================================
+      function buildLevel(level) {
+        let size = 3;
+        let directiveHTML = 'FIND <span class="target-token">2027</span>';
+        let targetText = "2027";
+        let getDecoyText = () => "2026";
+        let allowShift = false;
+        let allowHue = false;
+        let allowGlitch = false;
+
+        if (level <= 2) {
+          // Levels 1-2: 3x3 (find 2027 among 2026)
+          size = 3;
+          targetText = "2027";
+          getDecoyText = () => "2026";
+          directiveHTML = 'FIND <span class="target-token">2027</span>';
+        } else if (level <= 4) {
+          // Levels 3-4: 4x4 (find 2026 among 2027, L4 adds slight weight/rotation shift)
+          size = 4;
+          targetText = "2026";
+          getDecoyText = () => "2027";
+          directiveHTML = 'FIND <span class="target-token">2026</span>';
+          allowShift = level === 4;
+        } else if (level <= 6) {
+          // Levels 5-6: 5x5 (decoy lookalikes like 2O27, 2072, 2021 mixed with real target)
+          size = 5;
+          targetText = "2027";
+          const lookalikes = ["2O27", "2072", "2021", "2026"];
+          getDecoyText = () => randItem(lookalikes);
+          directiveHTML = 'FIND <span class="target-token">2027</span>';
+          allowShift = level === 6;
+        } else {
+          // Levels 7+: 5x5 or 6x6, random target flipping ("TAP THE ODD ONE OUT"), hue shifts, decoy mutations
+          size = level >= 8 ? 6 : 5;
+          directiveHTML = 'TAP THE <span class="target-token">ODD ONE OUT</span>';
+          allowShift = true;
+          allowHue = true;
+          allowGlitch = true;
+
+          const oddPairs = [
+            { base: "2027", odd: "2O27" },
+            { base: "2027", odd: "2072" },
+            { base: "2027", odd: "2026" },
+            { base: "2027", odd: "2021" },
+            { base: "2026", odd: "2027" },
+            { base: "2026", odd: "2O26" },
+            { base: "2O27", odd: "2027" },
+            { base: "2072", odd: "2027" },
+            { base: "2027", odd: "2Z27" }
+          ];
+          const chosen = randItem(oddPairs);
+          targetText = chosen.odd;
+          getDecoyText = () => chosen.base;
+        }
+
+        const total = size * size;
+        let tIdx = Math.floor(Math.random() * total);
+        if (total > 1 && tIdx === state.lastTargetIndex) {
+          tIdx = (tIdx + 1 + Math.floor(Math.random() * (total - 1))) % total;
+        }
+        state.targetIndex = tIdx;
+        state.lastTargetIndex = tIdx;
+
+        directiveBar.innerHTML = directiveHTML;
+        hudLevel.textContent = String(level).padStart(2, "0");
+        gridBoard.setAttribute("data-size", String(size));
+        gridBoard.innerHTML = "";
+
+        const fragment = document.createDocumentFragment();
+
+        for (let i = 0; i < total; i++) {
+          const isTarget = i === tIdx;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tile";
+          btn.textContent = isTarget ? targetText : getDecoyText();
+
+          if (allowShift) {
+            const rot = ((Math.random() - 0.5) * 7.5).toFixed(1);
+            const weights = ["600", "700", "800"];
+            btn.style.transform = `rotate(${rot}deg)`;
+            btn.style.fontWeight = randItem(weights);
+          }
+
+          if (allowHue) {
+            const hueChoices = [
+              "rgba(0, 240, 255, 0.14)",
+              "rgba(255, 212, 71, 0.14)",
+              "rgba(130, 140, 255, 0.15)",
+              "rgba(0, 240, 200, 0.13)"
+            ];
+            const textTints = ["#f3f6ff", "#e8fbff", "#fff8dc", "#dce3ff"];
+            btn.style.borderColor = randItem(hueChoices);
+            btn.style.color = randItem(textTints);
+          }
+
+          if (allowGlitch && Math.random() < 0.24) {
+            btn.classList.add("glitch-jitter");
+          }
+
+          btn.addEventListener("pointerdown", (e) => {
+            if (e.button && e.button !== 0) return;
+            handleTileTap(i, btn, e);
+          });
+
+          btn.addEventListener("keydown", (e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              handleTileTap(i, btn, e);
+            }
+          });
+
+          fragment.appendChild(btn);
+        }
+
+        gridBoard.appendChild(fragment);
+      }
+
+      // =========================================================
+      // GAMEPLAY LOOP & INTERACTIONS
+      // =========================================================
+      function handleTileTap(index, tileEl, event) {
+        if (state.phase !== "playing" || state.lockedInput) return;
+
+        if (index === state.targetIndex) {
+          state.lockedInput = true;
+          tileEl.classList.add("correct-flash");
+          playCorrectSound(state.level);
+
+          const rect = tileEl.getBoundingClientRect();
+          const cx = event.clientX || rect.left + rect.width / 2;
+          const cy = event.clientY || rect.top + rect.height / 2;
+          spawnConfetti(cx, cy);
+
+          state.level += 1;
+          setTimeout(() => {
+            if (state.phase !== "playing") return;
+            state.lockedInput = false;
+            buildLevel(state.level);
+          }, 95);
+        } else {
+          // Wrong tap penalty
+          tileEl.classList.remove("wrong-flash");
+          void tileEl.offsetWidth;
+          tileEl.classList.add("wrong-flash");
+          setTimeout(() => tileEl.classList.remove("wrong-flash"), 260);
+
+          playWrongSound();
+          if ("vibrate" in navigator) {
+            try { navigator.vibrate(80); } catch (_) {}
+          }
+
+          appShell.classList.remove("shake");
+          void appShell.offsetWidth;
+          appShell.classList.add("shake");
+
+          penaltyPop.classList.remove("show");
+          void penaltyPop.offsetWidth;
+          penaltyPop.classList.add("show");
+
+          state.timeLeftMs = Math.max(0, state.timeLeftMs - PENALTY_MS);
+          renderTimer();
+
+          if (state.timeLeftMs <= 0) {
+            onTimeExpired();
+          }
+        }
+      }
+
+      function renderTimer() {
+        const clamped = Math.max(0, state.timeLeftMs);
+        hudTimer.textContent = (clamped / 1000).toFixed(3);
+        const isDanger = clamped <= 5000;
+        hudTimer.classList.toggle("danger", isDanger);
+        timerBarFill.classList.toggle("danger", isDanger);
+
+        const maxBarMs = state.reviveUsed ? Math.max(INITIAL_TIME_MS, clamped) : INITIAL_TIME_MS;
+        const pct = Math.max(0, Math.min(1, clamped / maxBarMs));
+        timerBarFill.style.transform = `scaleX(${pct})`;
+      }
+
+      function gameTick(ts) {
+        if (state.phase !== "playing") return;
+        if (!state.lastFrameTs) state.lastFrameTs = ts;
+        const dt = Math.min(100, ts - state.lastFrameTs);
+        state.lastFrameTs = ts;
+
+        state.timeLeftMs = Math.max(0, state.timeLeftMs - dt);
+        state.totalElapsedMs += dt;
+
+        if (state.timeLeftMs > 0 && state.timeLeftMs < 5000) {
+          const secBucket = Math.ceil(state.timeLeftMs / 500);
+          if (secBucket !== state.lastTickSecond) {
+            state.lastTickSecond = secBucket;
+            playTickSound();
+          }
+        } else {
+          state.lastTickSecond = null;
+        }
+
+        renderTimer();
+
+        if (state.timeLeftMs <= 0) {
+          onTimeExpired();
+          return;
+        }
+
+        state.rafId = requestAnimationFrame(gameTick);
+      }
+
+      function onTimeExpired() {
+        cancelAnimationFrame(state.rafId);
+        state.timeLeftMs = 0;
+        renderTimer();
+        playGameOverSound();
+
+        if (!state.reviveUsed) {
+          state.phase = "revive";
+          reviveLevelNum.textContent = String(state.level);
+          reviveModal.classList.add("active");
+        } else {
+          finishRun();
+        }
+      }
+
+      function startRun() {
+        ensureAudio();
+        const rawName = nameInput.value.trim().slice(0, 12);
+        state.playerName = rawName;
+        try {
+          if (rawName) localStorage.setItem("glitch2027_name", rawName);
+          else localStorage.removeItem("glitch2027_name");
+        } catch (_) {}
+
+        state.level = 1;
+        state.timeLeftMs = INITIAL_TIME_MS;
+        state.totalElapsedMs = 0;
+        state.reviveUsed = false;
+        state.revivePending = false;
+        state.lockedInput = false;
+        state.lastTargetIndex = -1;
+        state.lastTickSecond = null;
+        state.phase = "playing";
+
+        reviveModal.classList.remove("active");
+        setScreen("game");
+        buildLevel(1);
+        renderTimer();
+
+        cancelAnimationFrame(state.rafId);
+        state.lastFrameTs = performance.now();
+        state.rafId = requestAnimationFrame(gameTick);
+      }
+
+      function finishRun() {
+        reviveModal.classList.remove("active");
+        state.phase = "end";
+
+        const rank = getRankTitle(state.level);
+        const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
+
+        endRank.textContent = rank;
+        endPlayer.textContent = state.playerName
+          ? `${state.playerName.toUpperCase()} // RUN COMPLETE`
+          : "RUN COMPLETE";
+        endLevel.textContent = String(state.level);
+        endTime.textContent = `${totalSec}s`;
+
+        setScreen("end");
+      }
+
+      // =========================================================
+      // REVIVE HANDLER (window.onReviveRequested)
+      // =========================================================
+      btnRevive.addEventListener("click", () => {
+        if (state.phase !== "revive" || state.reviveUsed || state.revivePending) return;
+        state.revivePending = true;
+        btnRevive.disabled = true;
+
+        let granted = false;
+        const grantRevive = () => {
+          if (granted) return;
+          granted = true;
+          const needsRebuild = state.lockedInput;
+          state.revivePending = false;
+          state.reviveUsed = true;
+          state.lockedInput = false;
+          btnRevive.disabled = false;
+          reviveModal.classList.remove("active");
+
+          if (needsRebuild) {
+            buildLevel(state.level);
+          }
+
+          state.timeLeftMs = REVIVE_BONUS_MS;
+          state.lastTickSecond = null;
+          state.phase = "playing";
+          renderTimer();
+          playCorrectSound(state.level + 2);
+
+          state.lastFrameTs = performance.now();
+          state.rafId = requestAnimationFrame(gameTick);
+        };
+
+        try {
+          const maybePromise = window.onReviveRequested(grantRevive);
+          if (maybePromise && typeof maybePromise.then === "function") {
+            maybePromise.then(() => grantRevive()).catch(() => {
+              state.revivePending = false;
+              btnRevive.disabled = false;
+              showToast("Revive unavailable right now");
+            });
+          }
+        } catch (_) {
+          grantRevive();
+        }
+      });
+
+      btnSkipRevive.addEventListener("click", () => {
+        if (state.phase !== "revive") return;
+        finishRun();
+      });
+
+      btnPlay.addEventListener("click", startRun);
+      btnAgain.addEventListener("click", startRun);
+      nameInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") startRun();
+      });
+
+      // =========================================================
+      // CHALLENGE FRIENDS (WhatsApp / Web Share / Clipboard)
+      // =========================================================
+      function buildChallengeURL() {
+        const displayName = (state.playerName || "A Challenger").slice(0, 12);
+        const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
+        const base = window.location.protocol === "file:"
+          ? "https://glitch2027.game/"
+          : `${window.location.origin}${window.location.pathname}`;
+        const url = new URL(base);
+        url.searchParams.set("c", displayName);
+        url.searchParams.set("l", String(state.level));
+        url.searchParams.set("t", totalSec);
+        return {
+          url: url.toString(),
+          displayName,
+          totalSec
+        };
+      }
+
+      btnShare.addEventListener("click", async () => {
+        const { url, displayName, totalSec } = buildChallengeURL();
+        const text = `${displayName} hit Level ${state.level} in ${totalSec}s on GLITCH 2027! Can you spot the odd year faster?`;
+
+        if (navigator.share) {
+          try {
+            await navigator.share({
+              title: "GLITCH 2027 Challenge",
+              text,
+              url
+            });
+            return;
+          } catch (err) {
+            if (err && err.name === "AbortError") return;
+          }
+        }
+
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(url).catch(() => {});
+          showToast("Challenge link copied!");
+        }
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      });
+
+      // =========================================================
+      // SAVE 9:16 STORY CARD (1080x1920 Offscreen Canvas PNG)
+      // =========================================================
+      function drawRoundedRect(ctx, x, y, w, h, r) {
+        ctx.beginPath();
+        ctx.moveTo(x + r, y);
+        ctx.arcTo(x + w, y, x + w, y + h, r);
+        ctx.arcTo(x + w, y + h, x, y + h, r);
+        ctx.arcTo(x, y + h, x, y, r);
+        ctx.arcTo(x, y, x + w, y, r);
+        ctx.closePath();
+      }
+
+      async function generateStoryCard() {
+        const W = 1080;
+        const H = 1920;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+
+        // Obsidian background
+        ctx.fillStyle = "#07070d";
+        ctx.fillRect(0, 0, W, H);
+
+        // Ambient glows
+        const g1 = ctx.createRadialGradient(W * 0.5, 420, 40, W * 0.5, 420, 620);
+        g1.addColorStop(0, "rgba(0, 240, 255, 0.22)");
+        g1.addColorStop(1, "rgba(7, 7, 13, 0)");
+        ctx.fillStyle = g1;
+        ctx.fillRect(0, 0, W, H);
+
+        const g2 = ctx.createRadialGradient(W * 0.5, 1460, 40, W * 0.5, 1460, 620);
+        g2.addColorStop(0, "rgba(255, 212, 71, 0.2)");
+        g2.addColorStop(1, "rgba(7, 7, 13, 0)");
+        ctx.fillStyle = g2;
+        ctx.fillRect(0, 0, W, H);
+
+        // Subtle scanlines
+        ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
+        for (let y = 0; y < H; y += 8) {
+          ctx.fillRect(0, y, W, 3);
+        }
+
+        // Neon outer frame
+        ctx.save();
+        ctx.strokeStyle = "#00f0ff";
+        ctx.lineWidth = 4;
+        ctx.shadowColor = "#00f0ff";
+        ctx.shadowBlur = 24;
+        drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 42);
+        ctx.stroke();
+        ctx.restore();
+
+        // Gold inner corner brackets
+        ctx.save();
+        ctx.strokeStyle = "#ffd447";
+        ctx.lineWidth = 6;
+        ctx.shadowColor = "#ffd447";
+        ctx.shadowBlur = 18;
+        const m = 88;
+        const b = 70;
+        const corners = [
+          [m, m + b, m, m, m + b, m],
+          [W - m - b, m, W - m, m, W - m, m + b],
+          [m, H - m - b, m, H - m, m + b, H - m],
+          [W - m - b, H - m, W - m, H - m, W - m, H - m - b]
+        ];
+        corners.forEach(([x1, y1, x2, y2, x3, y3]) => {
+          ctx.beginPath();
+          ctx.moveTo(x1, y1);
+          ctx.lineTo(x2, y2);
+          ctx.lineTo(x3, y3);
+          ctx.stroke();
+        });
+        ctx.restore();
+
+        // Header badge
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = '700 32px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText("MIDNIGHT PROTOCOL // VERIFIED RUN", W / 2, 220);
+
+        // Title
+        ctx.save();
+        ctx.font = '900 112px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillStyle = "#00f0ff";
+        ctx.fillText("GLITCH 2027", W / 2 - 5, 345);
+        ctx.fillStyle = "#ffd447";
+        ctx.fillText("GLITCH 2027", W / 2 + 5, 345);
+        ctx.fillStyle = "#f3f6ff";
+        ctx.fillText("GLITCH 2027", W / 2, 345);
+        ctx.restore();
+
+        // Player name
+        const playerLabel = (state.playerName || "CHALLENGER").toUpperCase();
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = '700 36px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText(`AGENT: ${playerLabel}`, W / 2, 435);
+
+        // Rank badge pill
+        const rank = getRankTitle(state.level).toUpperCase();
+        const pillW = 720;
+        const pillH = 96;
+        const pillX = (W - pillW) / 2;
+        const pillY = 510;
+        const grad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+        grad.addColorStop(0, "#ffd447");
+        grad.addColorStop(1, "#00f0ff");
+        ctx.fillStyle = grad;
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 48);
+        ctx.fill();
+
+        ctx.fillStyle = "#07070d";
+        ctx.font = '900 42px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText(rank, W / 2, pillY + 62);
+
+        // Score Panel (Level)
+        drawRoundedRect(ctx, 130, 690, W - 260, 380, 32);
+        ctx.fillStyle = "rgba(17, 20, 36, 0.9)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.35)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = '700 34px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText("LEVEL REACHED", W / 2, 780);
+
+        ctx.save();
+        ctx.fillStyle = "#ffd447";
+        ctx.shadowColor = "rgba(255, 212, 71, 0.5)";
+        ctx.shadowBlur = 32;
+        ctx.font = '900 210px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText(String(state.level).padStart(2, "0"), W / 2, 995);
+        ctx.restore();
+
+        // Time Panel
+        const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
+        drawRoundedRect(ctx, 130, 1120, W - 260, 240, 32);
+        ctx.fillStyle = "rgba(17, 20, 36, 0.9)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.35)";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = '700 32px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText("TOTAL TIME SURVIVED", W / 2, 1198);
+
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = '900 104px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText(`${totalSec}s`, W / 2, 1312);
+
+        // Fun Fact Pill
+        drawRoundedRect(ctx, 130, 1430, W - 260, 92, 20);
+        ctx.fillStyle = "rgba(255, 212, 71, 0.1)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd447";
+        ctx.font = '700 29px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText("2027 is a prime number • Starts Friday", W / 2, 1486);
+
+        // Call to action + Footer host
+        ctx.fillStyle = "#f3f6ff";
+        ctx.font = '800 44px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText("CAN YOU BEAT THIS SCORE?", W / 2, 1660);
+
+        const host = window.location.host || "glitch2027.game";
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = '700 34px ui-monospace, Menlo, Consolas, "Courier New", monospace';
+        ctx.fillText(host, W / 2, 1755);
+
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), "image/png");
+        });
+      }
+
+      btnStory.addEventListener("click", async () => {
+        btnStory.disabled = true;
+        try {
+          const blob = await generateStoryCard();
+          if (!blob) {
+            showToast("Could not generate image");
+            return;
+          }
+          const fileName = `glitch-2027-lvl${state.level}.png`;
+          const file = new File([blob], fileName, { type: "image/png" });
+
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({
+                title: "GLITCH 2027 Story Card",
+                files: [file]
+              });
+              showToast("Story Card shared!");
+              return;
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+
+          const objUrl = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = objUrl;
+          a.download = fileName;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+          showToast("9:16 Story Card downloaded!");
+        } finally {
+          btnStory.disabled = false;
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
