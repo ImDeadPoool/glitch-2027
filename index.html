@@ -1649,29 +1649,84 @@
         };
       }
 
-      btnShare.addEventListener("click", async () => {
-        const { url, displayName, totalSec } = buildChallengeURL();
-        const text = `${displayName} hit Level ${state.level} in ${totalSec}s on GLITCH 2027! Can you spot the odd year faster?`;
+      function downloadBlob(blob, fileName) {
+        const objUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = objUrl;
+        a.download = fileName;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+      }
 
-        if (navigator.share) {
-          try {
-            await navigator.share({
+      async function createStoryCardFile() {
+        const blob = await generateStoryCard();
+        if (!blob) return null;
+        const fileName = `glitch-2027-lvl${state.level}.png`;
+        const file = new File([blob], fileName, { type: "image/png" });
+        return { blob, file, fileName };
+      }
+
+      btnShare.addEventListener("click", async () => {
+        btnShare.disabled = true;
+        try {
+          const { url, displayName, totalSec } = buildChallengeURL();
+          const text = `${displayName} hit Level ${state.level} in ${totalSec}s on GLITCH 2027! Can you spot the odd year faster?`;
+          const card = await createStoryCardFile();
+
+          if (navigator.share) {
+            const payloads = [];
+            if (card) {
+              // Put URL in text as well so targets like WhatsApp keep both card image and link
+              payloads.push({
+                title: "GLITCH 2027 Challenge",
+                text: `${text}\n${url}`,
+                url,
+                files: [card.file]
+              });
+              payloads.push({
+                title: "GLITCH 2027 Challenge",
+                text: `${text} ${url}`,
+                files: [card.file]
+              });
+            }
+            payloads.push({
               title: "GLITCH 2027 Challenge",
               text,
               url
             });
-            return;
-          } catch (err) {
-            if (err && err.name === "AbortError") return;
-          }
-        }
 
-        const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(url).catch(() => {});
-          showToast("Challenge link copied!");
+            for (const payload of payloads) {
+              const canSend = !payload.files || (navigator.canShare && navigator.canShare(payload));
+              if (!canSend) continue;
+              try {
+                await navigator.share(payload);
+                if (!payload.files && card) {
+                  downloadBlob(card.blob, card.fileName);
+                  showToast("Link shared & Story Card saved!");
+                } else {
+                  showToast("Challenge & Story Card shared!");
+                }
+                return;
+              } catch (err) {
+                if (err && err.name === "AbortError") return;
+              }
+            }
+          }
+
+          if (card) {
+            downloadBlob(card.blob, card.fileName);
+          }
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).catch(() => {});
+          }
+          showToast(card ? "Story Card saved & link copied!" : "Challenge link copied!");
+          const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        } finally {
+          btnShare.disabled = false;
         }
-        window.open(waUrl, "_blank", "noopener,noreferrer");
       });
 
       // =========================================================
@@ -1858,19 +1913,17 @@
       btnStory.addEventListener("click", async () => {
         btnStory.disabled = true;
         try {
-          const blob = await generateStoryCard();
-          if (!blob) {
+          const card = await createStoryCardFile();
+          if (!card) {
             showToast("Could not generate image");
             return;
           }
-          const fileName = `glitch-2027-lvl${state.level}.png`;
-          const file = new File([blob], fileName, { type: "image/png" });
 
-          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          if (navigator.canShare && navigator.canShare({ files: [card.file] })) {
             try {
               await navigator.share({
                 title: "GLITCH 2027 Story Card",
-                files: [file]
+                files: [card.file]
               });
               showToast("Story Card shared!");
               return;
@@ -1879,14 +1932,7 @@
             }
           }
 
-          const objUrl = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = objUrl;
-          a.download = fileName;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
+          downloadBlob(card.blob, card.fileName);
           showToast("9:16 Story Card downloaded!");
         } finally {
           btnStory.disabled = false;
