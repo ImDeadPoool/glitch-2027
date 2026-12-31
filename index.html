@@ -222,12 +222,14 @@
     /* START SCREEN */
     .start-card {
       width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
       display: flex;
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: clamp(8px, 1.7dvh, 14px);
-      padding: clamp(13px, 2.2dvh, 22px) 16px;
+      gap: clamp(6px, 1.3dvh, 12px);
+      padding: clamp(11px, 1.9dvh, 20px) 15px;
       border-radius: 20px;
       background: linear-gradient(165deg, rgba(17, 20, 36, 0.92), rgba(9, 10, 18, 0.96));
       border: 1px solid rgba(0, 240, 255, 0.24);
@@ -659,6 +661,99 @@
       border-color: var(--danger) !important;
       color: #ffffff !important;
       box-shadow: 0 0 18px var(--danger-glow);
+    }
+
+    .tile.selected {
+      background: rgba(255, 212, 71, 0.24) !important;
+      border-color: var(--gold) !important;
+      color: var(--gold) !important;
+      box-shadow: 0 0 18px var(--gold-glow);
+      transform: scale(0.96);
+    }
+
+    .tile.spark-lit {
+      background: radial-gradient(circle, rgba(255, 212, 71, 0.42), rgba(0, 240, 255, 0.22)) !important;
+      border-color: var(--gold) !important;
+      color: #fff8d6 !important;
+      box-shadow: 0 0 22px var(--gold-glow), inset 0 0 12px rgba(255, 212, 71, 0.35);
+    }
+
+    .tile.cleared {
+      background: rgba(0, 240, 255, 0.16) !important;
+      border-color: rgba(0, 240, 255, 0.55) !important;
+      color: var(--cyan) !important;
+      opacity: 0.72;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .tile.spacer {
+      background: rgba(12, 14, 24, 0.42) !important;
+      border-color: rgba(255, 255, 255, 0.05) !important;
+      color: rgba(138, 148, 184, 0.25) !important;
+      cursor: default;
+      pointer-events: none;
+      box-shadow: none;
+    }
+
+    /* 7-DAY TEST DROPDOWN SELECTOR */
+    .game-select-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .game-select-label {
+      flex-shrink: 0;
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      color: var(--cyan);
+      text-transform: uppercase;
+    }
+
+    .game-select {
+      flex: 1;
+      min-width: 0;
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 212, 71, 0.38);
+      background: rgba(7, 7, 13, 0.9);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .game-select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
+    }
+
+    .lb-pill-btn {
+      height: 32px;
+      padding: 0 9px;
+      border-radius: 9px;
+      border: 1px solid rgba(255, 212, 71, 0.45);
+      background: rgba(255, 212, 71, 0.12);
+      color: var(--gold);
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .lb-pill-btn:active {
+      transform: scale(0.95);
     }
 
     /* REVIVE MODAL OVERLAY */
@@ -1438,15 +1533,29 @@
         <div class="challenge-banner" id="challenge-banner" role="status"></div>
 
         <div class="title-wrap">
-          <span class="year-badge">NEW YEAR CHALLENGE</span>
-          <h1 class="game-title">MIDNIGHT <span>2027</span></h1>
+          <span class="year-badge" id="start-day-badge">DAY 1/7 • NEW YEAR CHALLENGE</span>
+          <h1 class="game-title" id="start-game-title">ODD YEAR <span>2027</span></h1>
         </div>
 
-        <p class="hook-line">Find the odd year before the midnight clock dies</p>
+        <p class="hook-line" id="start-hook-line">Find the odd year before the midnight clock dies</p>
+
+        <div class="game-select-row">
+          <label class="game-select-label" for="game-select">PLAY / TEST</label>
+          <select id="game-select" class="game-select" aria-label="Select daily puzzle game">
+            <option value="auto">TODAY'S GAME (AUTO)</option>
+            <option value="0">DAY 1 — ODD YEAR 2027</option>
+            <option value="1">DAY 2 — MIDNIGHT COUNTDOWN</option>
+            <option value="2">DAY 3 — SPARK MEMORY</option>
+            <option value="3">DAY 4 — LUCKY 27</option>
+            <option value="4">DAY 5 — TWIN MATCH</option>
+            <option value="5">DAY 6 — MIDNIGHT PARITY</option>
+            <option value="6">DAY 7 — ROAD TO 2027</option>
+          </select>
+        </div>
 
         <div class="event-notice" id="event-notice" role="status">
-          <strong>ACTIVE ONLY TILL 12:00 AM MIDNIGHT</strong><br>
-          WINNER PUBLISHED IN <span class="event-clock" id="event-start-clock">--:--:--</span>
+          <strong>NEW GAME + FRESH LEADERBOARD AT 12:00 AM</strong><br>
+          NEXT RESET IN <span class="event-clock" id="event-start-clock">--:--:--</span>
         </div>
 
         <div class="input-group">
@@ -1475,7 +1584,7 @@
           <span class="lb-live-tag">LIVE</span>
         </button>
 
-        <div class="rules-strip">
+        <div class="rules-strip" id="start-rules-strip">
           <span>CLOCK: <strong>20.000s</strong></span>
           <span>MISS: <strong>-2.0s</strong></span>
           <span>REVIVE: <strong>1x (+5s)</strong></span>
@@ -1565,10 +1674,10 @@
       </section>
     </main>
 
-    <!-- PUBLISHED WINNER SCREEN (ACTIVE AT 12:00 AM JAN 1, 2027) -->
+    <!-- PUBLISHED WINNER SCREEN (SHOWN AT MIDNIGHT OR FOR YESTERDAY'S #1) -->
     <main class="screen" id="screen-winner">
       <section class="winner-card">
-        <span class="claim-badge">OFFICIAL 2027 CHAMPION</span>
+        <span class="claim-badge" id="winner-badge">OFFICIAL DAILY CHAMPION</span>
         <p class="winner-meta" id="winner-meta">LOADING OFFICIAL WINNER...</p>
         <div class="engraved-preview-wrap">
           <canvas id="winner-preview-canvas" class="winner-preview-canvas" width="540" height="720" style="display:none;"></canvas>
@@ -1579,7 +1688,10 @@
             <button type="button" class="btn btn-cyan" id="btn-winner-share">SHARE PROOF</button>
             <button type="button" class="btn btn-gold-outline" id="btn-winner-video">SAVE VIDEO</button>
           </div>
-          <button type="button" class="btn btn-outline" id="btn-winner-lb">VIEW TOP 1000</button>
+          <div class="end-actions-row">
+            <button type="button" class="btn btn-outline" id="btn-winner-lb">TOP 1000</button>
+            <button type="button" class="btn btn-outline" id="btn-winner-home">TODAY'S GAME</button>
+          </div>
         </div>
       </section>
     </main>
@@ -1622,6 +1734,7 @@
           <span class="lb-status" id="lb-status">LOADING...</span>
         </div>
         <div class="lb-header-btns">
+          <button type="button" class="lb-pill-btn" id="btn-prev-winner" title="View Yesterday's #1 Winner">PREV #1</button>
           <button type="button" class="lb-icon-btn" id="btn-lb-refresh" aria-label="Refresh Leaderboard" title="Refresh">↻</button>
           <button type="button" class="lb-icon-btn" id="btn-lb-close" aria-label="Close Leaderboard" title="Close">✕</button>
         </div>
@@ -1751,12 +1864,13 @@
     }
 
     window.__glitchFirestore = {
-      async submitScore(entry, isUpdate) {
+      async submitScore(entry, isUpdate, collectionName = "scores") {
         try {
           const client = await getFirestoreClient();
           if (!client) return false;
           const { db, fs } = client;
-          const docRef = fs.doc(db, "scores", entry.id);
+          const colName = String(collectionName || "scores");
+          const docRef = fs.doc(db, colName, entry.id);
 
           if (isUpdate) {
             try {
@@ -1795,11 +1909,11 @@
         }
       },
 
-      async fetchTop1() {
+      async fetchTop1(collectionName = "scores") {
         const client = await getFirestoreClient();
         if (!client) return null;
         const { db, fs } = client;
-        const scoresRef = fs.collection(db, "scores");
+        const scoresRef = fs.collection(db, String(collectionName || "scores"));
         let snap;
 
         try {
@@ -1839,11 +1953,11 @@
         return rows;
       },
 
-      async fetchTop1000() {
+      async fetchTop1000(collectionName = "scores") {
         const client = await getFirestoreClient();
         if (!client) return null;
         const { db, fs } = client;
-        const scoresRef = fs.collection(db, "scores");
+        const scoresRef = fs.collection(db, String(collectionName || "scores"));
         let snap;
 
         try {
@@ -1901,6 +2015,7 @@
       }
 
       const INITIAL_TIME_MS = 20000;
+      const MAX_TIME_MS = 25000;
       const PENALTY_MS = 2000;
       const REVIVE_BONUS_MS = 5000;
 
@@ -1910,6 +2025,11 @@
       const screenGame = document.getElementById("screen-game");
       const screenEnd = document.getElementById("screen-end");
       const challengeBanner = document.getElementById("challenge-banner");
+      const startDayBadge = document.getElementById("start-day-badge");
+      const startGameTitle = document.getElementById("start-game-title");
+      const startHookLine = document.getElementById("start-hook-line");
+      const gameSelect = document.getElementById("game-select");
+      const startRulesStrip = document.getElementById("start-rules-strip");
       const nameInput = document.getElementById("player-name");
       const btnPlay = document.getElementById("btn-play");
       const btnStartLb = document.getElementById("btn-start-lb");
@@ -1946,12 +2066,14 @@
       const btnViewEngraved = document.getElementById("btn-view-engraved");
       const btnAgain = document.getElementById("btn-again");
       const screenWinner = document.getElementById("screen-winner");
+      const winnerBadge = document.getElementById("winner-badge");
       const winnerMeta = document.getElementById("winner-meta");
       const winnerPreviewCanvas = document.getElementById("winner-preview-canvas");
       const btnWinnerDownload = document.getElementById("btn-winner-download");
       const btnWinnerShare = document.getElementById("btn-winner-share");
       const btnWinnerVideo = document.getElementById("btn-winner-video");
       const btnWinnerLb = document.getElementById("btn-winner-lb");
+      const btnWinnerHome = document.getElementById("btn-winner-home");
       const championClaimModal = document.getElementById("champion-claim-modal");
       const claimScoreLine = document.getElementById("claim-score-line");
       const claimForm = document.getElementById("claim-form");
@@ -1976,9 +2098,11 @@
       const btnFbWa = document.getElementById("btn-fb-wa");
       const btnFbClose = document.getElementById("btn-fb-close");
       const leaderboardModal = document.getElementById("leaderboard-modal");
+      const lbTitle = document.getElementById("lb-title");
       const lbStatus = document.getElementById("lb-status");
       const lbMyRank = document.getElementById("lb-my-rank");
       const lbList = document.getElementById("lb-list");
+      const btnPrevWinner = document.getElementById("btn-prev-winner");
       const btnLbRefresh = document.getElementById("btn-lb-refresh");
       const btnLbClose = document.getElementById("btn-lb-close");
       const toastEl = document.getElementById("toast");
@@ -1988,7 +2112,7 @@
 
       // Game State
       const state = {
-        phase: "start", // start | playing | revive | end
+        phase: "start", // start | playing | revive | end | winner
         level: 1,
         timeLeftMs: INITIAL_TIME_MS,
         totalElapsedMs: 0,
@@ -1998,15 +2122,19 @@
         revivePending: false,
         muted: false,
         lockedInput: false,
+        pauseClock: false,
         lastTickSecond: null,
         playerName: "",
         targetIndex: -1,
         lastTargetIndex: -1,
+        roundData: null,
+        roundToken: 0,
+        selectedGameOverride: "auto",
+        runCtx: null,
         lastRunId: "",
         scoreSubmitted: false,
         remoteDocCreated: false,
-        claimedEntry: null,
-        winnerPublished: false
+        claimedEntry: null
       };
 
       // Restore name & mute preference
@@ -2027,14 +2155,21 @@
       syncOptionalSlotVisibility(document.getElementById("ad-slot-bottom"));
       syncOptionalSlotVisibility(document.getElementById("sponsor-slot"));
 
-      // Parse URL Challenge Params (?c=NAME&l=LEVEL&t=TIME)
+      // Parse URL Challenge Params (?c=NAME&l=LEVEL&t=TIME&day=1..7)
       (function parseChallenge() {
         const params = new URLSearchParams(window.location.search);
         const c = (params.get("c") || "").trim().slice(0, 12);
         const lRaw = params.get("l");
         const tRaw = params.get("t");
+        const dRaw = params.get("day");
         const lvl = lRaw ? parseInt(lRaw, 10) : NaN;
         const tm = tRaw ? parseFloat(tRaw) : NaN;
+        const dayOpt = dRaw ? parseInt(dRaw, 10) : NaN;
+
+        if (Number.isFinite(dayOpt) && dayOpt >= 1 && dayOpt <= 7) {
+          state.selectedGameOverride = String(dayOpt - 1);
+          gameSelect.value = state.selectedGameOverride;
+        }
 
         if (c && Number.isFinite(lvl) && lvl > 0 && Number.isFinite(tm) && tm >= 0) {
           challengeBanner.textContent = `${c} hit Level ${lvl} in ${tm.toFixed(2)}s. Beat it?`;
@@ -2043,12 +2178,150 @@
       })();
 
       // =========================================================
-      // EVENT DEADLINE COUNTDOWN (Active only till 12:00 AM Jan 1, 2027)
+      // 7-DAY PUZZLE SCHEDULE & MIDNIGHT ROLLOVER
       // =========================================================
-      const EVENT_END_TS = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
+      const SCHEDULE_START_MS = new Date(2026, 11, 31, 0, 0, 0, 0).getTime();
+
+      const GAMES = [
+        {
+          dayNum: 1,
+          id: "odd-year",
+          title: "ODD YEAR 2027",
+          titleHtml: 'ODD YEAR <span>2027</span>',
+          shortBadge: "DAY 1/7 • ODD YEAR 2027",
+          quote: "“Spot 2027. Leave 2026 Behind.”",
+          hook: "Find the odd year before the midnight clock dies",
+          rulesHtml: '<span>CLOCK: <strong>20.000s</strong></span><span>MISS: <strong>-2.0s</strong></span><span>REVIVE: <strong>1x (+5s)</strong></span>'
+        },
+        {
+          dayNum: 2,
+          id: "countdown",
+          title: "MIDNIGHT COUNTDOWN",
+          titleHtml: 'MIDNIGHT <span>COUNTDOWN</span>',
+          shortBadge: "DAY 2/7 • MIDNIGHT COUNTDOWN",
+          quote: "“Tap Down The Clock To Midnight.”",
+          hook: "Tap the scrambled numbers in order down to 1",
+          rulesHtml: '<span>CLOCK: <strong>20.000s</strong></span><span>CLEAR: <strong>+2.0s</strong></span><span>MISS: <strong>-1.5s</strong></span>'
+        },
+        {
+          dayNum: 3,
+          id: "spark-memory",
+          title: "SPARK MEMORY",
+          titleHtml: 'SPARK <span>MEMORY</span>',
+          shortBadge: "DAY 3/7 • SPARK MEMORY",
+          quote: "“Catch Every Firework Before It Fades.”",
+          hook: "Memorize the glowing firework sparks before they fade",
+          rulesHtml: '<span>CLOCK: <strong>20.000s</strong></span><span>CLEAR: <strong>+2.0s</strong></span><span>MISS: <strong>-2.0s</strong></span>'
+        },
+        {
+          dayNum: 4,
+          id: "lucky-27",
+          title: "LUCKY 27",
+          titleHtml: 'LUCKY <span>27</span>',
+          shortBadge: "DAY 4/7 • LUCKY 27",
+          quote: "“Two Numbers. One Lucky Midnight Pair.”",
+          hook: "Tap any 2 tiles whose numbers add up to the target",
+          rulesHtml: '<span>CLOCK: <strong>20.000s</strong></span><span>CLEAR: <strong>+1.5s</strong></span><span>MISS: <strong>-2.0s</strong></span>'
+        },
+        {
+          dayNum: 5,
+          id: "twin-match",
+          title: "TWIN MATCH",
+          titleHtml: 'TWIN <span>MATCH</span>',
+          shortBadge: "DAY 5/7 • TWIN MATCH",
+          quote: "“Two Toast Glasses. Zero Mistakes.”",
+          hook: "Spot the only matching New Year pair on the board",
+          rulesHtml: '<span>CLOCK: <strong>20.000s</strong></span><span>CLEAR: <strong>+1.2s</strong></span><span>MISS: <strong>-2.0s</strong></span>'
+        },
+        {
+          dayNum: 6,
+          id: "parity",
+          title: "MIDNIGHT PARITY",
+          titleHtml: 'MIDNIGHT <span>PARITY</span>',
+          shortBadge: "DAY 6/7 • MIDNIGHT PARITY",
+          quote: "“Read Fast. Tap Faster.”",
+          hook: "Read the rule fast and tap the exact matching number",
+          rulesHtml: '<span>CLOCK: <strong>20.000s</strong></span><span>MISS: <strong>-2.0s</strong></span><span>REVIVE: <strong>1x (+5s)</strong></span>'
+        },
+        {
+          dayNum: 7,
+          id: "road-2027",
+          title: "ROAD TO 2027",
+          titleHtml: 'ROAD TO <span>2027</span>',
+          shortBadge: "DAY 7/7 • ROAD TO 2027",
+          quote: "“Every Year Climbed Brings 2027 Closer.”",
+          hook: "Climb the years in order all the way up to 2027",
+          rulesHtml: '<span>CLOCK: <strong>20.000s</strong></span><span>CLEAR: <strong>+2.0s</strong></span><span>MISS: <strong>-1.5s</strong></span>'
+        }
+      ];
+
+      function getLocalDateKey(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+        const d = String(dateObj.getDate()).padStart(2, "0");
+        return `${y}-${m}-${d}`;
+      }
+
+      function getTodayScheduleIndex(dateObj) {
+        const mid = new Date(dateObj.getFullYear(), dateObj.getMonth(), dateObj.getDate(), 0, 0, 0, 0).getTime();
+        const dayOffset = Math.round((mid - SCHEDULE_START_MS) / 86400000);
+        return ((dayOffset % 7) + 7) % 7;
+      }
+
+      function getActiveGameContext() {
+        const now = new Date();
+        if (state.selectedGameOverride !== "auto") {
+          const idx = Math.max(0, Math.min(6, parseInt(state.selectedGameOverride, 10) || 0));
+          const game = GAMES[idx];
+          const dayKey = `day${idx + 1}`;
+          return {
+            gameIndex: idx,
+            game,
+            dayKey,
+            collectionName: `scores_${dayKey}`,
+            localKey: `glitch2027_lb_${dayKey}`,
+            label: `DAY ${game.dayNum} TEST`,
+            isAuto: false
+          };
+        }
+        const idx = getTodayScheduleIndex(now);
+        const game = GAMES[idx];
+        const dayKey = getLocalDateKey(now);
+        return {
+          gameIndex: idx,
+          game,
+          dayKey,
+          collectionName: `scores_${dayKey}`,
+          localKey: `glitch2027_lb_${dayKey}`,
+          label: `LIVE ${dayKey}`,
+          isAuto: true
+        };
+      }
+
+      function getBoardContext() {
+        return (state.phase === "end" && state.runCtx) ? state.runCtx : getActiveGameContext();
+      }
+
+      function syncStartScreenToActiveGame() {
+        const ctx = getActiveGameContext();
+        const g = ctx.game;
+        startDayBadge.textContent = ctx.isAuto
+          ? `DAY ${g.dayNum}/7 • TODAY'S CHALLENGE`
+          : `DAY ${g.dayNum}/7 • TEST MODE`;
+        startGameTitle.innerHTML = g.titleHtml;
+        startHookLine.textContent = g.hook;
+        startRulesStrip.innerHTML = g.rulesHtml;
+
+        if (ctx.isAuto) {
+          eventNotice.innerHTML = '<strong>NEW GAME + FRESH LEADERBOARD AT 12:00 AM</strong><br>NEXT RESET IN <span class="event-clock" id="event-start-clock">--:--:--</span>';
+        } else {
+          eventNotice.innerHTML = `<strong>TESTING DAY ${g.dayNum}/7: ${g.title}</strong><br>LIVE RESET IN <span class="event-clock" id="event-start-clock">--:--:--</span>`;
+        }
+        updateEventCountdown();
+      }
 
       function isEventExpired() {
-        return Date.now() >= EVENT_END_TS;
+        return false;
       }
 
       function formatHMS(ms) {
@@ -2059,35 +2332,44 @@
         return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
       }
 
+      let lastObservedDateKey = getLocalDateKey(new Date());
+
       function updateEventCountdown() {
-        const remaining = EVENT_END_TS - Date.now();
-        if (remaining <= 0) {
-          eventPill.textContent = "ENDED";
-          eventPill.classList.add("closed");
-          eventNotice.classList.add("closed");
-          eventNotice.innerHTML = '<strong>EVENT ENDED AT 12:00 AM</strong><br>FINAL STATUS: <span class="event-clock">00:00:00</span>';
-          btnPlay.disabled = true;
-          btnPlay.textContent = "EVENT ENDED";
-          btnStartLb.style.display = "";
-          btnAgain.disabled = true;
-          btnAgain.textContent = "EVENT ENDED";
-          btnRevive.disabled = true;
-          if (!state.winnerPublished) {
-            state.winnerPublished = true;
-            publishFinalWinner();
+        const now = new Date();
+        const todayKey = getLocalDateKey(now);
+
+        if (todayKey !== lastObservedDateKey) {
+          const prevKey = lastObservedDateKey;
+          lastObservedDateKey = todayKey;
+          syncStartScreenToActiveGame();
+          const ctx = getActiveGameContext();
+          showToast(`Midnight Reset! Day ${ctx.game.dayNum}/7 (${ctx.game.title}) is live!`);
+          if (state.phase === "start" && state.selectedGameOverride === "auto") {
+            publishFinalWinner(`scores_${prevKey}`, prevKey, GAMES[getTodayScheduleIndex(new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1))]);
           }
-          return;
         }
 
+        const nextMidnight = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 0, 0, 0, 0).getTime();
+        const remaining = Math.max(0, nextMidnight - now.getTime());
         const formatted = formatHMS(remaining);
-        eventPill.textContent = `12:00 • ${formatted}`;
+        eventPill.textContent = `RESET • ${formatted}`;
         eventPill.classList.remove("closed");
         eventNotice.classList.remove("closed");
-        eventStartClock.textContent = formatted;
+        const clockEl = document.getElementById("event-start-clock");
+        if (clockEl) clockEl.textContent = formatted;
       }
 
+      gameSelect.addEventListener("change", () => {
+        state.selectedGameOverride = gameSelect.value;
+        syncStartScreenToActiveGame();
+        const ctx = getActiveGameContext();
+        showToast(ctx.isAuto
+          ? `Switched to Today: Day ${ctx.game.dayNum}/7 (${ctx.game.title})`
+          : `Test Mode: Day ${ctx.game.dayNum}/7 (${ctx.game.title})`);
+      });
+
       setInterval(updateEventCountdown, 1000);
-      btnStartLb.addEventListener("click", openLeaderboard);
+      btnStartLb.addEventListener("click", () => openLeaderboard());
 
       // =========================================================
       // WEB AUDIO SYNTHESIZER (Zero external assets)
@@ -2328,144 +2610,574 @@
         return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      // =========================================================
-      // LEVEL GENERATION ("Spot the Odd New Year")
-      // Pure digits only (zero 0/O ambiguity, zero decoy color tricks)
-      // =========================================================
-      function buildLevel(level) {
-        let size = 3;
-        let directiveHTML = 'FIND <span class="target-token">2027</span>';
-        let targetText = "2027";
-        let getDecoyText = () => "2026";
-        let allowTilt = false;
-        let allowBoardHue = false;
+      function randInt(min, max) {
+        return min + Math.floor(Math.random() * (max - min + 1));
+      }
 
-        if (level <= 2) {
-          // Levels 1-2: 3x3 (find 2027 among 2026)
-          size = 3;
-          targetText = "2027";
-          getDecoyText = () => "2026";
-          directiveHTML = 'FIND <span class="target-token">2027</span>';
-        } else if (level <= 4) {
-          // Levels 3-4: 4x4 (find 2026 among 2027)
-          size = 4;
-          targetText = "2026";
-          getDecoyText = () => "2027";
-          directiveHTML = 'FIND <span class="target-token">2026</span>';
-          allowTilt = level === 4;
-        } else if (level <= 6) {
-          // Levels 5-6: 5x5 (distinct year decoys, pure digits only)
-          size = 5;
-          targetText = "2027";
-          const yearDecoys = ["2026", "2072", "2021", "2025", "2028", "2207"];
-          getDecoyText = () => randItem(yearDecoys);
-          directiveHTML = 'FIND <span class="target-token">2027</span>';
-          allowTilt = level === 6;
-        } else {
-          // Levels 7+: 5x5 or 6x6 ("TAP THE ODD YEAR"), cohesive board hue shift
-          size = level >= 8 ? 6 : 5;
-          directiveHTML = 'TAP THE <span class="target-token">ODD YEAR</span>';
-          allowTilt = true;
-          allowBoardHue = true;
-
-          const yearPairs = [
-            { base: "2027", odd: "2072" },
-            { base: "2027", odd: "2026" },
-            { base: "2027", odd: "2021" },
-            { base: "2027", odd: "2207" },
-            { base: "2027", odd: "2017" },
-            { base: "2026", odd: "2027" },
-            { base: "2026", odd: "2062" },
-            { base: "2028", odd: "2027" },
-            { base: "2072", odd: "2027" }
-          ];
-          const chosen = randItem(yearPairs);
-          targetText = chosen.odd;
-          getDecoyText = () => chosen.base;
+      function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const tmp = arr[i];
+          arr[i] = arr[j];
+          arr[j] = tmp;
         }
+        return arr;
+      }
 
-        const total = size * size;
-        let tIdx = Math.floor(Math.random() * total);
-        if (total > 1 && tIdx === state.lastTargetIndex) {
-          tIdx = (tIdx + 1 + Math.floor(Math.random() * (total - 1))) % total;
-        }
-        state.targetIndex = tIdx;
-        state.lastTargetIndex = tIdx;
+      // =========================================================
+      // 7-GAME PUZZLE GENERATORS & HANDLERS
+      // =========================================================
+      const TWIN_EMOJIS = [
+        "🥂", "🎆", "⏳", "✨", "🎉", "🕛", "🍾", "🪩", "🎇", "❄️",
+        "⭐", "🔥", "💎", "👑", "🎈", "⚡", "🎯", "🍀", "🎁", "🏆",
+        "🧨", "🥳", "🎊", "🌙", "💫", "🎵", "27", "2027", "NYE", "VIP",
+        "00:00", "23:59", "JAN1", "12:00", "2026", "01:01"
+      ];
+      const TWIN_CODES = [
+        "2027", "2072", "2207", "2702", "2026", "2062", "2620", "2025", "2052",
+        "2028", "2082", "2029", "2024", "2023", "2021", "2017", "2007", "1999",
+        "00:00", "23:59", "11:59", "12:00", "01:01", "2727", "2000", "2010",
+        "2020", "2030", "2037", "2047", "2057", "2067", "2077", "2087", "2097", "2127"
+      ];
 
-        directiveBar.innerHTML = directiveHTML;
-        hudLevel.textContent = String(level).padStart(2, "0");
+      function renderBoardCells(size, labels, opts = {}) {
+        const allowTilt = Boolean(opts.allowTilt);
+        const allowHue = Boolean(opts.allowHue);
+        const hueAngle = opts.hueAngle || 0;
+        const spacerClass = opts.spacerClass || "spacer";
+
         gridBoard.setAttribute("data-size", String(size));
-        gridBoard.style.filter = allowBoardHue ? `hue-rotate(${((level - 7) * 28) % 360}deg)` : "";
+        gridBoard.style.filter = allowHue ? `hue-rotate(${hueAngle % 360}deg)` : "";
         gridBoard.innerHTML = "";
 
         const fragment = document.createDocumentFragment();
+        const total = labels.length;
 
         for (let i = 0; i < total; i++) {
-          const isTarget = i === tIdx;
+          const val = labels[i];
           const btn = document.createElement("button");
           btn.type = "button";
-          btn.className = "tile";
-          btn.textContent = isTarget ? targetText : getDecoyText();
 
-          if (allowTilt) {
-            const rot = ((Math.random() - 0.5) * 6).toFixed(1);
-            btn.style.transform = `rotate(${rot}deg)`;
+          if (val === null) {
+            btn.className = `tile ${spacerClass}`;
+            btn.textContent = "··";
+            btn.disabled = true;
+          } else {
+            btn.className = "tile";
+            btn.textContent = String(val);
+            if (opts.litSet && opts.litSet.has(i)) {
+              btn.classList.add("spark-lit");
+            }
+            if (allowTilt) {
+              const rot = ((Math.random() - 0.5) * 6).toFixed(1);
+              btn.style.transform = `rotate(${rot}deg)`;
+            }
+            btn.addEventListener("click", (e) => {
+              handleTileClick(i, btn, e);
+            });
           }
-
-          btn.addEventListener("click", (e) => {
-            handleTileClick(i, btn, e);
-          });
-
           fragment.appendChild(btn);
         }
 
         gridBoard.appendChild(fragment);
       }
 
+      function buildLevel(level) {
+        state.roundToken += 1;
+        state.pauseClock = false;
+        const token = state.roundToken;
+        const gameId = (state.runCtx && state.runCtx.game.id) || getActiveGameContext().game.id;
+        hudLevel.textContent = String(level).padStart(2, "0");
+
+        if (gameId === "odd-year") {
+          let size = 3;
+          let directiveHTML = 'FIND <span class="target-token">2027</span>';
+          let targetText = "2027";
+          let getDecoyText = () => "2026";
+          let allowTilt = false;
+          let allowHue = false;
+
+          if (level <= 2) {
+            size = 3;
+            targetText = "2027";
+            getDecoyText = () => "2026";
+            directiveHTML = 'FIND <span class="target-token">2027</span>';
+          } else if (level <= 4) {
+            size = 4;
+            targetText = "2026";
+            getDecoyText = () => "2027";
+            directiveHTML = 'FIND <span class="target-token">2026</span>';
+            allowTilt = level === 4;
+          } else if (level <= 6) {
+            size = 5;
+            targetText = "2027";
+            const yearDecoys = ["2026", "2072", "2021", "2025", "2028", "2207"];
+            getDecoyText = () => randItem(yearDecoys);
+            directiveHTML = 'FIND <span class="target-token">2027</span>';
+            allowTilt = level === 6;
+          } else {
+            size = level >= 8 ? 6 : 5;
+            directiveHTML = 'TAP THE <span class="target-token">ODD YEAR</span>';
+            allowTilt = true;
+            allowHue = true;
+            const yearPairs = [
+              { base: "2027", odd: "2072" },
+              { base: "2027", odd: "2026" },
+              { base: "2027", odd: "2021" },
+              { base: "2027", odd: "2207" },
+              { base: "2027", odd: "2017" },
+              { base: "2026", odd: "2027" },
+              { base: "2026", odd: "2062" },
+              { base: "2028", odd: "2027" },
+              { base: "2072", odd: "2027" }
+            ];
+            const chosen = randItem(yearPairs);
+            targetText = chosen.odd;
+            getDecoyText = () => chosen.base;
+          }
+
+          const total = size * size;
+          let tIdx = Math.floor(Math.random() * total);
+          if (total > 1 && tIdx === state.lastTargetIndex) {
+            tIdx = (tIdx + 1 + Math.floor(Math.random() * (total - 1))) % total;
+          }
+          state.targetIndex = tIdx;
+          state.lastTargetIndex = tIdx;
+          state.roundData = { kind: "odd-year", targetIndex: tIdx };
+
+          const labels = [];
+          for (let i = 0; i < total; i++) {
+            labels.push(i === tIdx ? targetText : getDecoyText());
+          }
+          directiveBar.innerHTML = directiveHTML;
+          renderBoardCells(size, labels, {
+            allowTilt,
+            allowHue,
+            hueAngle: (level - 7) * 28
+          });
+          return;
+        }
+
+        if (gameId === "countdown") {
+          let size = 3;
+          let count = 3;
+          if (level === 1) { size = 3; count = 3; }
+          else if (level === 2) { size = 3; count = 5; }
+          else if (level === 3) { size = 3; count = 9; }
+          else if (level === 4) { size = 4; count = 12; }
+          else if (level === 5) { size = 4; count = 16; }
+          else if (level <= 7) { size = 5; count = 20; }
+          else { size = 5; count = 25; }
+
+          const total = size * size;
+          const cells = [];
+          for (let n = count; n >= 1; n--) cells.push(n);
+          while (cells.length < total) cells.push(null);
+          shuffleArray(cells);
+
+          state.roundData = { kind: "countdown", count, nextExpected: count, cells };
+          directiveBar.innerHTML = `TAP <span class="target-token">${count}</span> → 1`;
+          renderBoardCells(size, cells, {
+            allowTilt: level >= 7,
+            allowHue: level >= 8,
+            hueAngle: (level - 8) * 32
+          });
+          return;
+        }
+
+        if (gameId === "spark-memory") {
+          const size = level <= 2 ? 3 : level <= 5 ? 4 : 5;
+          const total = size * size;
+          const sparkMap = [3, 4, 4, 5, 6, 6, 7];
+          const sparkCount = level <= 7 ? sparkMap[level - 1] : Math.min(9, 7 + Math.floor((level - 7) / 2));
+          const flashMs = Math.max(460, 720 - level * 32);
+
+          const indices = [];
+          for (let i = 0; i < total; i++) indices.push(i);
+          shuffleArray(indices);
+          const sparkSet = new Set(indices.slice(0, sparkCount));
+          const labels = indices.map((_, idx) => (sparkSet.has(idx) ? "✦" : "·"));
+
+          state.roundData = { kind: "spark-memory", sparkSet, found: new Set() };
+          state.lockedInput = true;
+          state.pauseClock = true;
+          directiveBar.innerHTML = `MEMORIZE <span class="target-token">${sparkCount} SPARKS</span>...`;
+          renderBoardCells(size, labels, {
+            litSet: sparkSet,
+            allowHue: level >= 7,
+            hueAngle: (level - 7) * 30
+          });
+
+          setTimeout(() => {
+            if (token !== state.roundToken || state.phase !== "playing") return;
+            const tiles = gridBoard.querySelectorAll(".tile");
+            tiles.forEach((btn) => {
+              btn.classList.remove("spark-lit");
+              btn.textContent = "·";
+            });
+            state.lockedInput = false;
+            state.pauseClock = false;
+            state.lastFrameTs = performance.now();
+            directiveBar.innerHTML = `TAP <span class="target-token">${sparkCount} SPARKS</span>`;
+          }, flashMs);
+          return;
+        }
+
+        if (gameId === "lucky-27") {
+          const size = level <= 2 ? 3 : level <= 5 ? 4 : 5;
+          const total = size * size;
+          const targetPool = level <= 3 ? [27] : level <= 5 ? [27, 20] : [27, 20, 30, 2027];
+          const targetSum = randItem(targetPool);
+
+          const a = targetSum === 2027 ? randInt(1920, 2025) : randInt(2, targetSum - 2);
+          const b = targetSum - a;
+
+          const cells = new Array(total);
+          const pos = [];
+          for (let i = 0; i < total; i++) pos.push(i);
+          shuffleArray(pos);
+          cells[pos[0]] = a;
+          cells[pos[1]] = b;
+
+          for (let k = 2; k < total; k++) {
+            if (targetSum === 2027) {
+              cells[pos[k]] = Math.random() < 0.5 ? randInt(1915, 2026) : randInt(1, 115);
+            } else {
+              cells[pos[k]] = randInt(1, targetSum - 1);
+            }
+          }
+
+          state.roundData = { kind: "lucky-27", targetSum, cells, selectedIdx: -1 };
+          directiveBar.innerHTML = `PAIR SUM = <span class="target-token">${targetSum}</span> (TAP 2)`;
+          renderBoardCells(size, cells, {
+            allowTilt: level >= 7,
+            allowHue: level >= 8,
+            hueAngle: (level - 8) * 28
+          });
+          return;
+        }
+
+        if (gameId === "twin-match") {
+          const size = level <= 2 ? 3 : level <= 4 ? 4 : level <= 6 ? 5 : 6;
+          const total = size * size;
+          const pool = shuffleArray([...(level <= 4 ? TWIN_EMOJIS : TWIN_CODES)]);
+          const twin = pool[0];
+          const cells = [twin, twin];
+          for (let i = 1; i < total - 1; i++) {
+            cells.push(pool[i]);
+          }
+          shuffleArray(cells);
+
+          state.roundData = { kind: "twin-match", cells, selectedIdx: -1 };
+          directiveBar.innerHTML = 'FIND THE <span class="target-token">TWIN PAIR</span>';
+          renderBoardCells(size, cells, {
+            allowTilt: level >= 6,
+            allowHue: level >= 8,
+            hueAngle: (level - 8) * 30
+          });
+          return;
+        }
+
+        if (gameId === "parity") {
+          const size = level <= 2 ? 3 : level <= 5 ? 4 : 5;
+          const total = size * size;
+          const rules = level >= 5
+            ? ["highest", "lowest", "only-even", "only-odd", "ends-7"]
+            : ["highest", "lowest", "only-even", "only-odd"];
+          const rule = randItem(rules);
+          const minVal = level <= 3 ? 11 : level <= 6 ? 105 : 1010;
+          const maxVal = level <= 3 ? 98 : level <= 6 ? 995 : 2027;
+
+          let cells = [];
+          let targetIdx = Math.floor(Math.random() * total);
+          if (total > 1 && targetIdx === state.lastTargetIndex) {
+            targetIdx = (targetIdx + 1 + Math.floor(Math.random() * (total - 1))) % total;
+          }
+          state.lastTargetIndex = targetIdx;
+
+          let directiveHTML = "";
+          const used = new Set();
+
+          if (rule === "highest" || rule === "lowest") {
+            while (cells.length < total) {
+              const v = randInt(minVal, maxVal);
+              if (!used.has(v)) {
+                used.add(v);
+                cells.push(v);
+              }
+            }
+            targetIdx = 0;
+            for (let i = 1; i < total; i++) {
+              if (rule === "highest" ? cells[i] > cells[targetIdx] : cells[i] < cells[targetIdx]) {
+                targetIdx = i;
+              }
+            }
+            directiveHTML = rule === "highest"
+              ? 'TAP THE <span class="target-token">HIGHEST</span>'
+              : 'TAP THE <span class="target-token">LOWEST</span>';
+          } else if (rule === "only-even" || rule === "only-odd") {
+            const wantEvenTarget = rule === "only-even";
+            const tRaw = randInt(minVal, maxVal);
+            const tVal = (tRaw % 2 === 0) === wantEvenTarget ? tRaw : tRaw + 1;
+            used.add(tVal);
+
+            cells = new Array(total);
+            cells[targetIdx] = tVal;
+            for (let i = 0; i < total; i++) {
+              if (i === targetIdx) continue;
+              let d = randInt(minVal, maxVal);
+              if ((d % 2 === 0) === wantEvenTarget) d += 1;
+              while (used.has(d)) d += 2;
+              used.add(d);
+              cells[i] = d;
+            }
+            directiveHTML = wantEvenTarget
+              ? 'TAP THE <span class="target-token">ONLY EVEN</span>'
+              : 'TAP THE <span class="target-token">ONLY ODD</span>';
+          } else {
+            // ends-7
+            const tBase = randInt(Math.floor(minVal / 10), Math.floor(maxVal / 10));
+            const tVal = tBase * 10 + 7;
+            used.add(tVal);
+
+            cells = new Array(total);
+            cells[targetIdx] = tVal;
+            for (let i = 0; i < total; i++) {
+              if (i === targetIdx) continue;
+              let d = randInt(minVal, maxVal);
+              while (d % 10 === 7 || used.has(d)) {
+                d += 1;
+              }
+              used.add(d);
+              cells[i] = d;
+            }
+            directiveHTML = 'TAP ENDS IN <span class="target-token">7</span>';
+          }
+
+          state.targetIndex = targetIdx;
+          state.roundData = { kind: "parity", targetIndex: targetIdx };
+          directiveBar.innerHTML = directiveHTML;
+          renderBoardCells(size, cells, {
+            allowTilt: level >= 7,
+            allowHue: level >= 7,
+            hueAngle: (level - 7) * 28
+          });
+          return;
+        }
+
+        // Day 7: road-2027
+        let size = 3;
+        let count = 4;
+        if (level === 1) { size = 3; count = 4; }
+        else if (level === 2) { size = 3; count = 6; }
+        else if (level === 3) { size = 3; count = 9; }
+        else if (level === 4) { size = 4; count = 12; }
+        else if (level === 5) { size = 4; count = 16; }
+        else if (level <= 7) { size = 5; count = 20; }
+        else { size = 5; count = 25; }
+
+        const total = size * size;
+        const startYear = 2027 - count + 1;
+        const cells = [];
+        for (let y = startYear; y <= 2027; y++) cells.push(y);
+        while (cells.length < total) cells.push(null);
+        shuffleArray(cells);
+
+        state.roundData = { kind: "road-2027", nextYear: startYear, cells };
+        directiveBar.innerHTML = `NEXT: <span class="target-token">${startYear}</span> (→ 2027)`;
+        renderBoardCells(size, cells, {
+          allowTilt: level >= 7,
+          allowHue: level >= 8,
+          hueAngle: (level - 8) * 32
+        });
+      }
+
       // =========================================================
       // GAMEPLAY LOOP & INTERACTIONS
       // =========================================================
+      function applyPenalty(tileEl, penaltyMs) {
+        tileEl.classList.remove("wrong-flash");
+        void tileEl.offsetWidth;
+        tileEl.classList.add("wrong-flash");
+        setTimeout(() => tileEl.classList.remove("wrong-flash"), 250);
+
+        playWrongSound();
+        if ("vibrate" in navigator) {
+          try { navigator.vibrate(80); } catch (_) {}
+        }
+
+        appShell.classList.remove("shake");
+        void appShell.offsetWidth;
+        appShell.classList.add("shake");
+
+        showTimeDelta(`-${(penaltyMs / 1000).toFixed(1)}s`, "penalty");
+        state.timeLeftMs = Math.max(0, state.timeLeftMs - penaltyMs);
+        renderTimer();
+
+        if (state.timeLeftMs <= 0) {
+          onTimeExpired();
+        }
+      }
+
+      function completeLevel(tileEl, event, bonusMs) {
+        const token = state.roundToken;
+        state.lockedInput = true;
+        tileEl.classList.add("correct-flash");
+        playCorrectSound(state.level);
+
+        const rect = tileEl.getBoundingClientRect();
+        const cx = event.clientX || rect.left + rect.width / 2;
+        const cy = event.clientY || rect.top + rect.height / 2;
+        spawnConfetti(cx, cy);
+
+        if (bonusMs > 0) {
+          state.timeLeftMs = Math.min(MAX_TIME_MS, state.timeLeftMs + bonusMs);
+          showTimeDelta(`+${(bonusMs / 1000).toFixed(1)}s`, "bonus");
+          renderTimer();
+        }
+
+        state.level += 1;
+        setTimeout(() => {
+          if (state.phase !== "playing" || token !== state.roundToken) return;
+          state.lockedInput = false;
+          buildLevel(state.level);
+        }, 115);
+      }
+
       function handleTileClick(index, tileEl, event) {
         if (state.phase !== "playing" || state.lockedInput) return;
+        const rd = state.roundData;
+        if (!rd) return;
 
-        if (index === state.targetIndex) {
-          state.lockedInput = true;
-          tileEl.classList.add("correct-flash");
-          playCorrectSound(state.level);
-
-          const rect = tileEl.getBoundingClientRect();
-          const cx = event.clientX || rect.left + rect.width / 2;
-          const cy = event.clientY || rect.top + rect.height / 2;
-          spawnConfetti(cx, cy);
-
-          state.level += 1;
-          setTimeout(() => {
-            if (state.phase !== "playing") return;
-            state.lockedInput = false;
-            buildLevel(state.level);
-          }, 110);
-        } else {
-          // Wrong year tapped
-          tileEl.classList.remove("wrong-flash");
-          void tileEl.offsetWidth;
-          tileEl.classList.add("wrong-flash");
-          setTimeout(() => tileEl.classList.remove("wrong-flash"), 250);
-
-          playWrongSound();
-          if ("vibrate" in navigator) {
-            try { navigator.vibrate(80); } catch (_) {}
+        if (rd.kind === "odd-year" || rd.kind === "parity") {
+          if (index === rd.targetIndex) {
+            completeLevel(tileEl, event, 0);
+          } else {
+            applyPenalty(tileEl, PENALTY_MS);
           }
+          return;
+        }
 
-          appShell.classList.remove("shake");
-          void appShell.offsetWidth;
-          appShell.classList.add("shake");
+        if (rd.kind === "countdown") {
+          const val = rd.cells[index];
+          if (val === null || tileEl.classList.contains("cleared")) return;
+          if (val === rd.nextExpected) {
+            tileEl.classList.add("cleared");
+            tileEl.disabled = true;
+            rd.nextExpected -= 1;
+            if (rd.nextExpected === 0) {
+              completeLevel(tileEl, event, 2000);
+            } else {
+              playCorrectSound(state.level);
+              directiveBar.innerHTML = `TAP <span class="target-token">${rd.nextExpected}</span> → 1`;
+            }
+          } else {
+            applyPenalty(tileEl, 1500);
+          }
+          return;
+        }
 
-          showTimeDelta("-2.0s", "penalty");
-          state.timeLeftMs = Math.max(0, state.timeLeftMs - PENALTY_MS);
-          renderTimer();
+        if (rd.kind === "road-2027") {
+          const val = rd.cells[index];
+          if (val === null || tileEl.classList.contains("cleared")) return;
+          if (val === rd.nextYear) {
+            tileEl.classList.add("cleared");
+            tileEl.disabled = true;
+            rd.nextYear += 1;
+            if (rd.nextYear > 2027) {
+              completeLevel(tileEl, event, 2000);
+            } else {
+              playCorrectSound(state.level);
+              directiveBar.innerHTML = `NEXT: <span class="target-token">${rd.nextYear}</span> (→ 2027)`;
+            }
+          } else {
+            applyPenalty(tileEl, 1500);
+          }
+          return;
+        }
 
-          if (state.timeLeftMs <= 0) {
-            onTimeExpired();
+        if (rd.kind === "spark-memory") {
+          if (tileEl.classList.contains("cleared")) return;
+          if (rd.sparkSet.has(index)) {
+            tileEl.classList.add("cleared");
+            tileEl.textContent = "✦";
+            tileEl.disabled = true;
+            rd.found.add(index);
+            const rem = rd.sparkSet.size - rd.found.size;
+            if (rem === 0) {
+              completeLevel(tileEl, event, 2000);
+            } else {
+              playCorrectSound(state.level);
+              directiveBar.innerHTML = `TAP <span class="target-token">${rem} SPARK${rem > 1 ? "S" : ""}</span>`;
+            }
+          } else {
+            applyPenalty(tileEl, PENALTY_MS);
+          }
+          return;
+        }
+
+        if (rd.kind === "lucky-27") {
+          const tiles = gridBoard.querySelectorAll(".tile");
+          if (rd.selectedIdx === index) {
+            tileEl.classList.remove("selected");
+            rd.selectedIdx = -1;
+            directiveBar.innerHTML = `PAIR SUM = <span class="target-token">${rd.targetSum}</span> (TAP 2)`;
+            return;
+          }
+          if (rd.selectedIdx === -1) {
+            rd.selectedIdx = index;
+            tileEl.classList.add("selected");
+            directiveBar.innerHTML = `SUM <span class="target-token">${rd.targetSum}</span> • ${rd.cells[index]} + <span class="target-token">?</span>`;
+            return;
+          }
+          const firstIdx = rd.selectedIdx;
+          const firstEl = tiles[firstIdx];
+          if (firstEl) firstEl.classList.remove("selected");
+          rd.selectedIdx = -1;
+
+          if (rd.cells[firstIdx] + rd.cells[index] === rd.targetSum) {
+            if (firstEl) firstEl.classList.add("correct-flash");
+            completeLevel(tileEl, event, 1500);
+          } else {
+            if (firstEl) {
+              firstEl.classList.add("wrong-flash");
+              setTimeout(() => firstEl.classList.remove("wrong-flash"), 250);
+            }
+            directiveBar.innerHTML = `PAIR SUM = <span class="target-token">${rd.targetSum}</span> (TAP 2)`;
+            applyPenalty(tileEl, PENALTY_MS);
+          }
+          return;
+        }
+
+        if (rd.kind === "twin-match") {
+          const tiles = gridBoard.querySelectorAll(".tile");
+          if (rd.selectedIdx === index) {
+            tileEl.classList.remove("selected");
+            rd.selectedIdx = -1;
+            directiveBar.innerHTML = 'FIND THE <span class="target-token">TWIN PAIR</span>';
+            return;
+          }
+          if (rd.selectedIdx === -1) {
+            rd.selectedIdx = index;
+            tileEl.classList.add("selected");
+            directiveBar.innerHTML = `MATCH <span class="target-token">${rd.cells[index]}</span>`;
+            return;
+          }
+          const firstIdx = rd.selectedIdx;
+          const firstEl = tiles[firstIdx];
+          if (firstEl) firstEl.classList.remove("selected");
+          rd.selectedIdx = -1;
+
+          if (rd.cells[firstIdx] === rd.cells[index]) {
+            if (firstEl) firstEl.classList.add("correct-flash");
+            completeLevel(tileEl, event, 1200);
+          } else {
+            if (firstEl) {
+              firstEl.classList.add("wrong-flash");
+              setTimeout(() => firstEl.classList.remove("wrong-flash"), 250);
+            }
+            directiveBar.innerHTML = 'FIND THE <span class="target-token">TWIN PAIR</span>';
+            applyPenalty(tileEl, PENALTY_MS);
           }
         }
       }
@@ -2484,7 +3196,7 @@
       function gameTick(ts) {
         if (state.phase !== "playing") return;
         if (!state.lastFrameTs) state.lastFrameTs = ts;
-        const dt = Math.min(100, ts - state.lastFrameTs);
+        const dt = state.pauseClock ? 0 : Math.min(100, ts - state.lastFrameTs);
         state.lastFrameTs = ts;
 
         state.timeLeftMs = Math.max(0, state.timeLeftMs - dt);
@@ -2513,6 +3225,7 @@
       function onTimeExpired() {
         cancelAnimationFrame(state.rafId);
         state.timeLeftMs = 0;
+        state.pauseClock = false;
         renderTimer();
         playGameOverSound();
 
@@ -2526,10 +3239,6 @@
       }
 
       function startRun() {
-        if (isEventExpired()) {
-          showToast("Event ended at 12:00 AM!");
-          return;
-        }
         ensureAudio();
         const rawName = nameInput.value.trim().slice(0, 12);
         state.playerName = rawName;
@@ -2538,14 +3247,17 @@
           else localStorage.removeItem("glitch2027_name");
         } catch (_) {}
 
+        state.runCtx = getActiveGameContext();
         state.level = 1;
         state.timeLeftMs = INITIAL_TIME_MS;
         state.totalElapsedMs = 0;
         state.reviveUsed = false;
         state.revivePending = false;
         state.lockedInput = false;
+        state.pauseClock = false;
         state.lastTickSecond = null;
         state.lastTargetIndex = -1;
+        state.roundData = null;
         state.scoreSubmitted = false;
         state.remoteDocCreated = false;
         state.claimedEntry = null;
@@ -2595,12 +3307,14 @@
         return false;
       }
 
-      async function fetchCurrentTop1() {
-        let top1 = readLocalBoard()[0] || null;
+      async function fetchCurrentTop1(collectionName) {
+        const ctx = getBoardContext();
+        const col = collectionName || ctx.collectionName;
+        let top1 = readLocalBoard(ctx.localKey)[0] || null;
         try {
           const fsBridge = window.__glitchFirestore;
           if (fsBridge && typeof fsBridge.fetchTop1 === "function") {
-            const rows = await withTimeout(fsBridge.fetchTop1(), LB_TIMEOUT_MS);
+            const rows = await withTimeout(fsBridge.fetchTop1(col), LB_TIMEOUT_MS);
             const clean = normalizeEntries(rows || []);
             if (clean.length > 0) {
               top1 = clean[0];
@@ -2726,7 +3440,6 @@
       // =========================================================
       // GLOBAL TOP 1000 LEADERBOARD (Cloud Firestore + Local Cache)
       // =========================================================
-      const LB_STORAGE_KEY = "glitch2027_lb_v1";
       const LB_MAX_ENTRIES = 1000;
       const LB_TIMEOUT_MS = 8000;
       let pendingSubmit = Promise.resolve();
@@ -2760,31 +3473,34 @@
         return clean.slice(0, LB_MAX_ENTRIES);
       }
 
-      function readLocalBoard() {
+      function readLocalBoard(localKey) {
         try {
-          const raw = localStorage.getItem(LB_STORAGE_KEY);
+          const key = localKey || getBoardContext().localKey;
+          const raw = localStorage.getItem(key);
           return raw ? normalizeEntries(JSON.parse(raw)) : [];
         } catch (_) {
           return [];
         }
       }
 
-      function writeLocalBoard(entries) {
+      function writeLocalBoard(entries, localKey) {
         try {
-          localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(entries.slice(0, LB_MAX_ENTRIES)));
+          const key = localKey || getBoardContext().localKey;
+          localStorage.setItem(key, JSON.stringify(entries.slice(0, LB_MAX_ENTRIES)));
         } catch (_) {}
       }
 
       async function submitScore(entry) {
-        const local = readLocalBoard().filter((item) => !entry.id || item.id !== entry.id);
+        const ctx = state.runCtx || getBoardContext();
+        const local = readLocalBoard(ctx.localKey).filter((item) => !entry.id || item.id !== entry.id);
         local.push(entry);
-        writeLocalBoard(normalizeEntries(local));
+        writeLocalBoard(normalizeEntries(local), ctx.localKey);
 
         try {
           const fsBridge = window.__glitchFirestore;
           if (!fsBridge) return;
           const ok = await withTimeout(
-            fsBridge.submitScore(entry, state.remoteDocCreated),
+            fsBridge.submitScore(entry, state.remoteDocCreated, ctx.collectionName),
             LB_TIMEOUT_MS
           );
           if (ok) {
@@ -2795,28 +3511,33 @@
         }
       }
 
-      async function fetchLeaderboard() {
+      async function fetchLeaderboard(collectionName, localKey) {
+        const ctx = getBoardContext();
+        const col = collectionName || ctx.collectionName;
+        const lKey = localKey || ctx.localKey;
         try {
           const fsBridge = window.__glitchFirestore;
           if (fsBridge) {
-            const rows = await withTimeout(fsBridge.fetchTop1000(), LB_TIMEOUT_MS);
+            const rows = await withTimeout(fsBridge.fetchTop1000(col), LB_TIMEOUT_MS);
             if (Array.isArray(rows)) {
-              return { mode: "live", entries: normalizeEntries(rows) };
+              return { mode: "live", entries: normalizeEntries(rows), ctx };
             }
           }
         } catch (_) {
           // Graceful fallback to local cache when offline, blocked, or timed out
         }
 
-        return { mode: "offline", entries: readLocalBoard() };
+        return { mode: "offline", entries: readLocalBoard(lKey), ctx };
       }
 
-      function renderLeaderboard(entries, mode) {
+      function renderLeaderboard(entries, mode, ctx) {
+        const boardCtx = ctx || getBoardContext();
+        lbTitle.textContent = `DAY ${boardCtx.game.dayNum} • TOP 1000`;
         if (mode === "live") {
-          lbStatus.textContent = `LIVE GLOBAL • TOP ${LB_MAX_ENTRIES}`;
+          lbStatus.textContent = `${boardCtx.game.title} (${boardCtx.label})`;
           lbStatus.classList.add("live");
         } else {
-          lbStatus.textContent = `OFFLINE / BLOCKED • LOCAL TOP ${LB_MAX_ENTRIES}`;
+          lbStatus.textContent = `OFFLINE • ${boardCtx.game.title} (${boardCtx.label})`;
           lbStatus.classList.remove("live");
         }
 
@@ -2901,20 +3622,26 @@
 
       async function openLeaderboard() {
         const typed = endNameInput.value.trim().slice(0, 12);
-        if (typed && (!state.scoreSubmitted || typed !== state.playerName)) {
+        if (state.phase === "end" && typed && (!state.scoreSubmitted || typed !== state.playerName)) {
           handleEndScoreSubmit(false);
         }
+        const ctx = getBoardContext();
+        lbTitle.textContent = `DAY ${ctx.game.dayNum} • TOP 1000`;
         leaderboardModal.classList.add("active");
-        lbStatus.textContent = "SYNCING TOP 1000...";
+        lbStatus.textContent = `SYNCING DAY ${ctx.game.dayNum}...`;
         lbStatus.classList.remove("live");
         lbList.innerHTML = '<div class="lb-empty">Fetching leaderboard...</div>';
         await pendingSubmit.catch(() => {});
-        const { mode, entries } = await fetchLeaderboard();
-        renderLeaderboard(entries, mode);
+        const { mode, entries } = await fetchLeaderboard(ctx.collectionName, ctx.localKey);
+        renderLeaderboard(entries, mode, ctx);
       }
 
-      btnLeaderboard.addEventListener("click", openLeaderboard);
-      btnLbRefresh.addEventListener("click", openLeaderboard);
+      btnLeaderboard.addEventListener("click", () => openLeaderboard());
+      btnLbRefresh.addEventListener("click", () => openLeaderboard());
+      btnPrevWinner.addEventListener("click", () => {
+        leaderboardModal.classList.remove("active");
+        viewPreviousWinner();
+      });
       btnLbClose.addEventListener("click", () => {
         leaderboardModal.classList.remove("active");
       });
@@ -3034,7 +3761,7 @@
 
       function getStoryCardCacheKey() {
         const info = getStoryCardInfo();
-        return `${info.name}|${info.level}|${info.timeMs}`;
+        return `${info.dayKey}|${info.name}|${info.level}|${info.timeMs}`;
       }
 
       async function createStoryCardFile() {
@@ -3381,7 +4108,7 @@
         // Top Flight Header
         ctx.fillStyle = "#9c701b";
         ctx.font = `700 22px ${monoFont}`;
-        ctx.fillText("BOARDING PASS   •   NEW YEAR'S EVE", CW / 2, cardY + 74);
+        ctx.fillText(info.gameBadge || "BOARDING PASS   •   NEW YEAR'S EVE", CW / 2, cardY + 74);
 
         // Funny 2026 -> 2027 Route Strip
         const routeY = cardY + 165;
@@ -3433,7 +4160,7 @@
         // Highlighted Passenger / Player Name
         ctx.fillStyle = "#8d7964";
         ctx.font = `700 22px ${monoFont}`;
-        ctx.fillText("PASSENGER  •  MIDNIGHT 2027", CW / 2, cardY + 298);
+        ctx.fillText(`PLAYER  •  ${info.gameTitle || "MIDNIGHT 2027"}`, CW / 2, cardY + 298);
 
         const cleanName = (info.name || "CHALLENGER").toUpperCase();
         let nameSize = 94;
@@ -3516,7 +4243,7 @@
 
         ctx.fillStyle = "#18110c";
         ctx.font = `italic 700 32px ${serifFont}`;
-        ctx.fillText("“Spot 2027. Leave 2026 Behind.”", CW / 2, noteY + 58);
+        ctx.fillText(info.quote || "“Spot 2027. Leave 2026 Behind.”", CW / 2, noteY + 58);
 
         ctx.fillStyle = "#7d6020";
         ctx.font = `700 22px ${monoFont}`;
@@ -3629,10 +4356,10 @@
         ctx.textBaseline = "alphabetic";
 
         // Ribbon Header
-        const badgeText = info.isFinalWinner ? "OFFICIAL 2027 CHAMPION" : "CURRENT FIRST PLACE";
+        const badgeText = info.isFinalWinner ? "OFFICIAL DAILY CHAMPION" : "CURRENT FIRST PLACE";
         const subText = info.isFinalWinner
-          ? "NEW YEAR 2027  •  FINAL VERIFIED WINNER"
-          : "BYE 2026  •  LIVE #1 RECORD HOLDER";
+          ? `${info.gameBadge || "NEW YEAR 2027"}  •  VERIFIED WINNER`
+          : `${info.gameBadge || "BYE 2026"}  •  LIVE #1 RECORD`;
 
         const ribW = 540;
         const ribH = 56;
@@ -3936,6 +4663,7 @@
             level: entry.level,
             timeMs: entry.timeMs,
             proofWord: entry.proofWord,
+            gameBadge: getBoardContext().game.shortBadge,
             isFinalWinner
           })
         );
@@ -3945,6 +4673,7 @@
           level: entry.level,
           timeMs: entry.timeMs,
           proofWord: entry.proofWord,
+          gameBadge: getBoardContext().game.shortBadge,
           isFinalWinner
         });
       }
@@ -4057,31 +4786,54 @@
       });
 
       // =========================================================
-      // PUBLISH OFFICIAL WINNER AT 12:00 AM JAN 1, 2027
+      // PUBLISH OFFICIAL DAILY WINNER AT 12:00 AM (OR VIEW PREV #1)
       // =========================================================
       let finalWinnerBlob = null;
       let finalWinnerEntry = null;
 
-      async function publishFinalWinner() {
+      function viewPreviousWinner() {
+        const ctx = getBoardContext();
+        if (!ctx.isAuto) {
+          const prevIdx = (ctx.gameIndex - 1 + 7) % 7;
+          const prevGame = GAMES[prevIdx];
+          publishFinalWinner(`scores_day${prevGame.dayNum}`, `DAY ${prevGame.dayNum}`, prevGame);
+          return;
+        }
+        const now = new Date();
+        const yest = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        const yKey = getLocalDateKey(yest);
+        const yGame = GAMES[getTodayScheduleIndex(yest)];
+        publishFinalWinner(`scores_${yKey}`, yKey, yGame);
+      }
+
+      async function publishFinalWinner(collectionName, dayLabel, gameObj) {
         cancelAnimationFrame(state.rafId);
         stopCardAnimation();
         state.lockedInput = true;
-        if (state.phase === "playing" || state.phase === "revive") {
-          state.phase = "ended";
-        }
+        state.pauseClock = false;
+        state.phase = "winner";
         reviveModal.classList.remove("active");
         championClaimModal.classList.remove("active");
         engravedCardModal.classList.remove("active");
         setScreen("winner");
 
-        winnerMeta.textContent = "FETCHING OFFICIAL 2027 CHAMPION...";
+        const g = gameObj || getActiveGameContext().game;
+        const lbl = dayLabel || getLocalDateKey(new Date());
+        const col = collectionName || `scores_${lbl}`;
+        const localKey = `glitch2027_lb_${lbl.toLowerCase().replace(/\s+/g, "")}`;
+
+        winnerBadge.textContent = `🏆 ${g.title} (${lbl}) #1`;
+        winnerMeta.textContent = `FETCHING ${lbl} OFFICIAL WINNER...`;
+        winnerPreviewCanvas.style.display = "none";
+        finalWinnerBlob = null;
+
         await pendingSubmit.catch(() => {});
-        const { entries } = await fetchLeaderboard();
+        const { entries } = await fetchLeaderboard(col, localKey);
         const winner = entries[0] || null;
         finalWinnerEntry = winner;
 
         if (!winner) {
-          winnerMeta.textContent = "NO SCORES RECORDED BEFORE 12:00 AM";
+          winnerMeta.textContent = `NO SCORES RECORDED FOR ${g.title} (${lbl})`;
           return;
         }
 
@@ -4098,6 +4850,7 @@
             level: winner.level,
             timeMs: winner.timeMs,
             proofWord: winner.proofWord || "UNCLAIMED",
+            gameBadge: g.shortBadge,
             isFinalWinner: true
           })
         );
@@ -4107,6 +4860,7 @@
           level: winner.level,
           timeMs: winner.timeMs,
           proofWord: winner.proofWord || "UNCLAIMED",
+          gameBadge: g.shortBadge,
           isFinalWinner: true
         });
       }
@@ -4145,6 +4899,7 @@
             level: finalWinnerEntry.level,
             timeMs: finalWinnerEntry.timeMs,
             proofWord: finalWinnerEntry.proofWord || "UNCLAIMED",
+            gameBadge: getBoardContext().game.shortBadge,
             isFinalWinner: true
           },
           "midnight-2027-official-winner",
@@ -4152,19 +4907,30 @@
         );
       });
 
-      btnWinnerLb.addEventListener("click", openLeaderboard);
+      btnWinnerLb.addEventListener("click", () => openLeaderboard());
+      btnWinnerHome.addEventListener("click", () => {
+        stopCardAnimation();
+        state.phase = "start";
+        setScreen("start");
+        syncStartScreenToActiveGame();
+      });
 
-      updateEventCountdown();
+      syncStartScreenToActiveGame();
 
       // =========================================================
       // RESULTS STORY CARD INFO & VIDEO SHARE
       // =========================================================
       function getStoryCardInfo() {
+        const ctx = getBoardContext();
         const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
         return {
           name: activeName || "CHALLENGER",
           level: state.level,
-          timeMs: Math.round(state.totalElapsedMs)
+          timeMs: Math.round(state.totalElapsedMs),
+          dayKey: ctx.dayKey,
+          gameBadge: ctx.game.shortBadge,
+          gameTitle: ctx.game.title,
+          quote: ctx.game.quote
         };
       }
 
