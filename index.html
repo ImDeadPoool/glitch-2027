@@ -877,11 +877,49 @@
     }
 
     .btn-gold-outline {
-      height: 43px;
-      font-size: 0.8rem;
-      color: var(--gold);
-      background: rgba(255, 212, 71, 0.08);
-      border: 1px solid rgba(255, 212, 71, 0.42);
+      position: relative;
+      overflow: hidden;
+      height: 44px;
+      padding: 0 10px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #fff8dc;
+      background: linear-gradient(135deg, rgba(255, 212, 71, 0.28), rgba(0, 240, 255, 0.16));
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 0 20px rgba(255, 212, 71, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      animation: lb-pulse 2.2s ease-in-out infinite;
+      white-space: nowrap;
+    }
+
+    .btn-gold-outline::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, transparent 25%, rgba(255, 255, 255, 0.28) 50%, transparent 75%);
+      transform: translateX(-100%);
+      animation: lb-shimmer 3s ease-in-out infinite;
+      pointer-events: none;
+    }
+
+    @keyframes lb-pulse {
+      0%, 100% { box-shadow: 0 0 18px rgba(255, 212, 71, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.18); }
+      50% { box-shadow: 0 0 28px rgba(255, 212, 71, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.28); }
+    }
+
+    @keyframes lb-shimmer {
+      0%, 60% { transform: translateX(-100%); }
+      100% { transform: translateX(120%); }
+    }
+
+    .lb-live-tag {
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--gold);
+      color: #07070d;
+      font-size: 0.6rem;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      line-height: 1.1;
     }
 
     /* GLOBAL LEADERBOARD MODAL */
@@ -1314,7 +1352,18 @@
           <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
           <div class="end-actions-row">
             <button type="button" class="btn btn-outline" id="btn-story">9:16 CARD</button>
-            <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">TOP 1000</button>
+            <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+                <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+                <path d="M4 22h16"></path>
+                <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+                <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+                <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+              </svg>
+              <span>TOP 1000</span>
+              <span class="lb-live-tag">LIVE</span>
+            </button>
           </div>
           <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
         </div>
