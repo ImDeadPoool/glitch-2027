@@ -1171,7 +1171,8 @@
       text-align: center;
     }
 
-    .engraved-preview-img {
+    .engraved-preview-img,
+    .card-preview-canvas {
       max-width: 100%;
       max-height: 36dvh;
       width: auto;
@@ -1180,6 +1181,7 @@
       border: 1px solid rgba(255, 212, 71, 0.55);
       box-shadow: 0 0 28px rgba(255, 212, 71, 0.2);
       object-fit: contain;
+      display: block;
     }
 
     .proof-tip-box {
@@ -1266,17 +1268,6 @@
       align-items: center;
     }
 
-    .engraved-preview-img {
-      max-width: 100%;
-      max-height: 44dvh;
-      width: auto;
-      height: auto;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 212, 71, 0.55);
-      box-shadow: 0 0 28px rgba(255, 212, 71, 0.2);
-      object-fit: contain;
-    }
-
     .winner-card {
       width: 100%;
       display: flex;
@@ -1291,15 +1282,17 @@
       box-shadow: 0 0 40px rgba(255, 212, 71, 0.18);
     }
 
-    .winner-preview-img {
+    .winner-preview-img,
+    .winner-preview-canvas {
       max-width: 100%;
-      max-height: 36dvh;
+      max-height: 34dvh;
       width: auto;
       height: auto;
       border-radius: 12px;
       border: 1px solid rgba(255, 212, 71, 0.5);
       box-shadow: 0 0 24px rgba(255, 212, 71, 0.18);
       object-fit: contain;
+      display: block;
     }
 
     .winner-meta {
@@ -1541,14 +1534,15 @@
         <span class="claim-badge">OFFICIAL 2027 CHAMPION</span>
         <p class="winner-meta" id="winner-meta">LOADING OFFICIAL WINNER...</p>
         <div class="engraved-preview-wrap">
-          <img id="winner-card-img" class="winner-preview-img" alt="Official 2027 Winner Engraved Card" style="display:none;">
+          <canvas id="winner-preview-canvas" class="winner-preview-canvas" width="540" height="720" style="display:none;"></canvas>
         </div>
         <div class="end-actions">
           <button type="button" class="btn btn-primary" id="btn-winner-download">DOWNLOAD WINNER CARD</button>
           <div class="end-actions-row">
             <button type="button" class="btn btn-cyan" id="btn-winner-share">SHARE PROOF</button>
-            <button type="button" class="btn btn-gold-outline" id="btn-winner-lb">TOP 1000</button>
+            <button type="button" class="btn btn-gold-outline" id="btn-winner-video">SAVE VIDEO</button>
           </div>
+          <button type="button" class="btn btn-outline" id="btn-winner-lb">VIEW TOP 1000</button>
         </div>
       </section>
     </main>
@@ -1650,7 +1644,7 @@
       <span class="claim-badge" id="engraved-badge">✦ CURRENT FIRST PLACE</span>
       <h2 class="modal-title" id="engraved-title">YOUR ENGRAVED CARD</h2>
       <div class="engraved-preview-wrap">
-        <img id="engraved-preview-img" class="engraved-preview-img" alt="Engraved First Place Card">
+        <canvas id="engraved-preview-canvas" class="card-preview-canvas" width="540" height="720"></canvas>
       </div>
       <button type="button" class="btn btn-primary" id="btn-engraved-download">DOWNLOAD ENGRAVED CARD</button>
       <div class="proof-tip-box" id="proof-tip-box">
@@ -1661,8 +1655,28 @@
           <li>When the winner is published at <strong>12:00 AM</strong>, switch that post from Private to <strong>PUBLIC</strong> — your earlier timestamp proves it's you!</li>
         </ol>
       </div>
-      <button type="button" class="btn btn-cyan" id="btn-engraved-share">SHARE CARD</button>
+      <div class="end-actions-row">
+        <button type="button" class="btn btn-cyan" id="btn-engraved-share">SHARE PNG</button>
+        <button type="button" class="btn btn-gold-outline" id="btn-engraved-video">SAVE VIDEO</button>
+      </div>
       <button type="button" class="btn btn-ghost" id="btn-engraved-close">DONE</button>
+    </div>
+  </div>
+
+  <!-- 9:16 STORY CARD ANIMATED PREVIEW & SHARE MODAL -->
+  <div class="modal-overlay" id="story-card-modal" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
+    <div class="engraved-modal-card">
+      <span class="claim-badge">✦ 2027 STORY CARD</span>
+      <h2 class="modal-title" id="story-modal-title">BYE 2026 → 2027</h2>
+      <div class="engraved-preview-wrap">
+        <canvas id="story-preview-canvas" class="card-preview-canvas" width="540" height="960"></canvas>
+      </div>
+      <button type="button" class="btn btn-cyan" id="btn-story-share">SHARE CARD + LINK</button>
+      <div class="end-actions-row">
+        <button type="button" class="btn btn-outline" id="btn-story-download">SAVE PNG</button>
+        <button type="button" class="btn btn-gold-outline" id="btn-story-video">SAVE VIDEO</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="btn-story-close">CLOSE</button>
     </div>
   </div>
 
@@ -1894,9 +1908,10 @@
       const btnAgain = document.getElementById("btn-again");
       const screenWinner = document.getElementById("screen-winner");
       const winnerMeta = document.getElementById("winner-meta");
-      const winnerCardImg = document.getElementById("winner-card-img");
+      const winnerPreviewCanvas = document.getElementById("winner-preview-canvas");
       const btnWinnerDownload = document.getElementById("btn-winner-download");
       const btnWinnerShare = document.getElementById("btn-winner-share");
+      const btnWinnerVideo = document.getElementById("btn-winner-video");
       const btnWinnerLb = document.getElementById("btn-winner-lb");
       const championClaimModal = document.getElementById("champion-claim-modal");
       const claimScoreLine = document.getElementById("claim-score-line");
@@ -1908,11 +1923,18 @@
       const engravedCardModal = document.getElementById("engraved-card-modal");
       const engravedBadge = document.getElementById("engraved-badge");
       const engravedTitle = document.getElementById("engraved-title");
-      const engravedPreviewImg = document.getElementById("engraved-preview-img");
+      const engravedPreviewCanvas = document.getElementById("engraved-preview-canvas");
       const proofTipBox = document.getElementById("proof-tip-box");
       const btnEngravedDownload = document.getElementById("btn-engraved-download");
       const btnEngravedShare = document.getElementById("btn-engraved-share");
+      const btnEngravedVideo = document.getElementById("btn-engraved-video");
       const btnEngravedClose = document.getElementById("btn-engraved-close");
+      const storyCardModal = document.getElementById("story-card-modal");
+      const storyPreviewCanvas = document.getElementById("story-preview-canvas");
+      const btnStoryShare = document.getElementById("btn-story-share");
+      const btnStoryDownload = document.getElementById("btn-story-download");
+      const btnStoryVideo = document.getElementById("btn-story-video");
+      const btnStoryClose = document.getElementById("btn-story-close");
       const leaderboardModal = document.getElementById("leaderboard-modal");
       const lbStatus = document.getElementById("lb-status");
       const lbMyRank = document.getElementById("lb-my-rank");
@@ -2493,6 +2515,8 @@
         leaderboardModal.classList.remove("active");
         championClaimModal.classList.remove("active");
         engravedCardModal.classList.remove("active");
+        storyCardModal.classList.remove("active");
+        stopCardAnimation();
         btnViewEngraved.style.display = "none";
         setScreen("game");
         buildLevel(1);
@@ -2852,8 +2876,15 @@
         if (e.target === leaderboardModal) leaderboardModal.classList.remove("active");
       });
       window.addEventListener("keydown", (e) => {
-        if (e.key === "Escape" && leaderboardModal.classList.contains("active")) {
+        if (e.key !== "Escape") return;
+        if (leaderboardModal.classList.contains("active")) {
           leaderboardModal.classList.remove("active");
+        } else if (storyCardModal.classList.contains("active")) {
+          storyCardModal.classList.remove("active");
+          stopCardAnimation();
+        } else if (engravedCardModal.classList.contains("active")) {
+          engravedCardModal.classList.remove("active");
+          stopCardAnimation();
         }
       });
 
@@ -3026,7 +3057,8 @@
       });
 
       // =========================================================
-      // SAVE 9:16 STORY CARD (1080x1920 Offscreen Canvas PNG)
+      // NEW YEAR STORY & ENGRAVED CARD RENDERERS (Editorial Boarding Pass
+      // + Champagne Noir + Live "BYE 2026 / HELLO 2027" Background Motion)
       // =========================================================
       function drawRoundedRect(ctx, x, y, w, h, r) {
         ctx.beginPath();
@@ -3038,450 +3070,763 @@
         ctx.closePath();
       }
 
-      async function generateStoryCard() {
-        const W = 1080;
-        const H = 1920;
-        const canvas = document.createElement("canvas");
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext("2d");
+      function drawBye2026Hello2027Bg(ctx, W, H, tSec, seedBase) {
         const monoFont = 'Consolas, Menlo, "Courier New", monospace';
         const sansFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-        // 1. Sleek velvety midnight gradient
-        const bgGrad = ctx.createLinearGradient(0, 0, W * 0.3, H);
-        bgGrad.addColorStop(0, "#070811");
-        bgGrad.addColorStop(0.48, "#0d1122");
-        bgGrad.addColorStop(1, "#06070d");
+        // 1. Warm Champagne-Noir & Espresso Editorial Night Background
+        const bgGrad = ctx.createLinearGradient(0, 0, W * 0.4, H);
+        bgGrad.addColorStop(0, "#120c0a");
+        bgGrad.addColorStop(0.5, "#1f1510");
+        bgGrad.addColorStop(1, "#0d0908");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        // Soft champagne & cyan ambient glow
-        const topGlow = ctx.createRadialGradient(W * 0.5, 480, 40, W * 0.5, 480, 620);
-        topGlow.addColorStop(0, "rgba(255, 212, 71, 0.17)");
-        topGlow.addColorStop(0.55, "rgba(0, 240, 255, 0.06)");
-        topGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = topGlow;
+        // Warm champagne & amber auroras
+        const glowTop = ctx.createRadialGradient(W * 0.78, H * 0.14, 30, W * 0.78, H * 0.14, W * 0.7);
+        glowTop.addColorStop(0, "rgba(255, 221, 130, 0.24)");
+        glowTop.addColorStop(0.6, "rgba(225, 165, 65, 0.08)");
+        glowTop.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glowTop;
         ctx.fillRect(0, 0, W, H);
 
-        const botGlow = ctx.createRadialGradient(W * 0.5, 1520, 20, W * 0.5, 1520, 560);
-        botGlow.addColorStop(0, "rgba(0, 240, 255, 0.12)");
-        botGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = botGlow;
+        const glowBot = ctx.createRadialGradient(W * 0.2, H * 0.86, 20, W * 0.2, H * 0.86, W * 0.65);
+        glowBot.addColorStop(0, "rgba(255, 188, 92, 0.15)");
+        glowBot.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glowBot;
         ctx.fillRect(0, 0, W, H);
 
-        // 2. Minimalist New Year firework burst + floating bokeh sparkles
-        ctx.save();
-        ctx.translate(W * 0.5, 480);
-        for (let i = 0; i < 16; i++) {
-          ctx.rotate((Math.PI * 2) / 16);
-          const rayGrad = ctx.createLinearGradient(0, 110, 0, 390);
-          rayGrad.addColorStop(0, "rgba(255, 212, 71, 0.16)");
-          rayGrad.addColorStop(1, "rgba(255, 212, 71, 0)");
-          ctx.strokeStyle = rayGrad;
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(0, 110);
-          ctx.lineTo(0, 340 + (i % 2) * 55);
-          ctx.stroke();
-        }
-        ctx.restore();
+        // 2. Animated Blooming Golden Firework Rings welcoming 2027
+        const fireworks = [
+          { x: W * 0.82, y: H * 0.14, period: 2.8, offset: 0.1, maxR: W * 0.24 },
+          { x: W * 0.22, y: H * 0.17, period: 3.3, offset: 1.4, maxR: W * 0.18 },
+          { x: W * 0.84, y: H * 0.84, period: 3.0, offset: 0.8, maxR: W * 0.2 }
+        ];
+        fireworks.forEach((fw) => {
+          const p = ((tSec + fw.offset) % fw.period) / fw.period;
+          const r = fw.maxR * (0.2 + p * 0.8);
+          const alpha = Math.sin(p * Math.PI) * 0.55;
+          ctx.save();
+          ctx.translate(fw.x, fw.y);
+          ctx.globalAlpha = Math.max(0, alpha);
+          for (let i = 0; i < 12; i++) {
+            const ang = (i / 12) * Math.PI * 2;
+            const x1 = Math.cos(ang) * (r * 0.35);
+            const y1 = Math.sin(ang) * (r * 0.35);
+            const x2 = Math.cos(ang) * r;
+            const y2 = Math.sin(ang) * r;
+            ctx.strokeStyle = i % 2 === 0 ? "#ffe599" : "#fff5d6";
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(x1, y1);
+            ctx.lineTo(x2, y2);
+            ctx.stroke();
 
-        let seed = 2027 + state.level * 19;
+            ctx.fillStyle = "#ffe599";
+            ctx.beginPath();
+            ctx.arc(x2, y2, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        });
+
+        // 3. Rising Champagne Bubbles & Gold Stardust
+        let seed = seedBase;
         const nextRand = () => {
           seed = (seed * 1664525 + 1013904223) % 4294967296;
           return seed / 4294967296;
         };
-        for (let i = 0; i < 42; i++) {
-          const sx = 90 + nextRand() * (W - 180);
-          const sy = 120 + nextRand() * (H - 240);
-          const r = 1.5 + nextRand() * 4.5;
+        for (let i = 0; i < 38; i++) {
+          const baseX = nextRand() * W;
+          const baseY = nextRand() * H;
+          const speed = 28 + nextRand() * 44;
+          const sway = Math.sin(tSec * 2 + i) * 14;
+          const y = ((baseY - tSec * speed) % H + H) % H;
+          const x = baseX + sway;
+          const radius = 2 + nextRand() * 4.5;
+          const isBubble = i % 3 === 0;
+
           ctx.save();
-          ctx.globalAlpha = 0.15 + nextRand() * 0.45;
-          ctx.fillStyle = nextRand() > 0.35 ? "#ffd447" : "#00f0ff";
-          ctx.beginPath();
-          ctx.arc(sx, sy, r, 0, Math.PI * 2);
-          ctx.fill();
+          ctx.globalAlpha = 0.2 + nextRand() * 0.45;
+          if (isBubble) {
+            ctx.strokeStyle = "#ffdf85";
+            ctx.lineWidth = 1.6;
+            ctx.beginPath();
+            ctx.arc(x, y, radius + 2, 0, Math.PI * 2);
+            ctx.stroke();
+          } else {
+            ctx.fillStyle = i % 2 === 0 ? "#ffe69c" : "#fff7e2";
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+          }
           ctx.restore();
         }
 
-        // Single clean hairline frame
+        // 4. Funny Animated "BYE BYE 2026" vs "COMING 2027" Floating Tags in Background
+        const byeTags = [
+          { text: "BYE 2026 ✌️", x: W * 0.17, y: H * 0.085, rot: -0.22, drift: 14, tint: "#ff7a6b" },
+          { text: "2026: EXPIRED", x: W * 0.14, y: H * 0.905, rot: -0.16, drift: 18, tint: "#ff8c7a" },
+          { text: "NO REFUNDS 2026", x: W * 0.84, y: H * 0.93, rot: 0.14, drift: 12, tint: "#ff7a6b" }
+        ];
+        byeTags.forEach((tag, idx) => {
+          const cycle = (tSec * 0.8 + idx * 0.7) % (Math.PI * 2);
+          const dx = -Math.abs(Math.sin(cycle)) * tag.drift;
+          const dy = Math.cos(cycle * 1.3) * 8;
+          ctx.save();
+          ctx.translate(tag.x + dx, tag.y + dy);
+          ctx.rotate(tag.rot + Math.sin(cycle) * 0.04);
+          ctx.globalAlpha = 0.85;
+          ctx.font = `800 22px ${monoFont}`;
+          const tw = ctx.measureText(tag.text).width + 32;
+          drawRoundedRect(ctx, -tw / 2, -22, tw, 44, 10);
+          ctx.fillStyle = "rgba(255, 112, 95, 0.12)";
+          ctx.fill();
+          ctx.strokeStyle = tag.tint;
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = tag.tint;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tag.text, 0, 1);
+
+          // Comic strikethrough on 2026
+          ctx.strokeStyle = "rgba(255, 240, 220, 0.55)";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(-tw / 2 + 12, 0);
+          ctx.lineTo(tw / 2 - 12, 0);
+          ctx.stroke();
+          ctx.restore();
+        });
+
+        const helloTags = [
+          { text: "2027 LOADING ✨", x: W * 0.82, y: H * 0.075, rot: 0.12 },
+          { text: "NEW ERA 🥂", x: W * 0.87, y: H * 0.125, rot: -0.08 }
+        ];
+        helloTags.forEach((tag, idx) => {
+          const bob = Math.sin(tSec * 2.2 + idx * 1.5) * 9;
+          ctx.save();
+          ctx.translate(tag.x, tag.y + bob);
+          ctx.rotate(tag.rot);
+          ctx.globalAlpha = 0.92;
+          ctx.font = `800 22px ${sansFont}`;
+          const tw = ctx.measureText(tag.text).width + 30;
+          drawRoundedRect(ctx, -tw / 2, -21, tw, 42, 21);
+          ctx.fillStyle = "rgba(255, 224, 130, 0.16)";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 224, 130, 0.72)";
+          ctx.lineWidth = 1.8;
+          ctx.stroke();
+
+          ctx.fillStyle = "#ffe69c";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(tag.text, 0, 1);
+          ctx.restore();
+        });
+      }
+
+      function drawStoryCardFrame(ctx, W, H, tSec, info) {
+        const monoFont = 'Consolas, Menlo, "Courier New", monospace';
+        const sansFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        const serifFont = 'Georgia, "Times New Roman", serif';
+
         ctx.save();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.32)";
+        ctx.scale(W / 1080, H / 1920);
+        const CW = 1080;
+        const CH = 1920;
+
+        // Animated Bye 2026 / Hello 2027 Champagne Background
+        drawBye2026Hello2027Bg(ctx, CW, CH, tSec, 2027 + info.level * 17);
+
+        // Trending Editorial New Year Boarding Pass Card (Warm Ivory & Espresso Gold)
+        const cardX = 88;
+        const cardY = 235;
+        const cardW = CW - 176;
+        const cardH = 1445;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.55)";
+        ctx.shadowBlur = 46;
+        ctx.shadowOffsetY = 18;
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 42);
+        const paperGrad = ctx.createLinearGradient(cardX, cardY, cardX, cardY + cardH);
+        paperGrad.addColorStop(0, "#fffaf0");
+        paperGrad.addColorStop(1, "#f5ead6");
+        ctx.fillStyle = paperGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Subtle gold double hairline inside cream card
+        ctx.save();
+        drawRoundedRect(ctx, cardX + 18, cardY + 18, cardW - 36, cardH - 36, 30);
+        ctx.strokeStyle = "rgba(186, 134, 34, 0.35)";
         ctx.lineWidth = 2;
-        drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 46);
         ctx.stroke();
         ctx.restore();
 
         ctx.textAlign = "center";
 
-        // 3. Clean Editorial New Year Header
-        ctx.fillStyle = "#ffd447";
-        ctx.font = `700 28px ${monoFont}`;
-        ctx.fillText("✦   HAPPY NEW YEAR 2027   ✦", W / 2, 195);
+        // Top Flight Header
+        ctx.fillStyle = "#9c701b";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText("BOARDING PASS   •   NEW YEAR'S EVE", CW / 2, cardY + 74);
 
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `600 28px ${sansFont}`;
-        ctx.fillText("MIDNIGHT 2027 CHALLENGE", W / 2, 250);
+        // Funny 2026 -> 2027 Route Strip
+        const routeY = cardY + 165;
+        ctx.fillStyle = "#a39382";
+        ctx.font = `900 64px ${serifFont}`;
+        ctx.fillText("2026", cardX + cardW * 0.25, routeY);
 
-        // 4. Clean Highlighted Player Name (Hero Spotlight)
-        const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
-        const playerLabel = (activeName || "CHALLENGER").toUpperCase();
-
-        let nameFontSize = 108;
-        if (playerLabel.length > 9) nameFontSize = 80;
-        else if (playerLabel.length > 6) nameFontSize = 92;
-
-        ctx.save();
-        ctx.font = `900 ${nameFontSize}px ${sansFont}`;
-        ctx.fillStyle = "#ffffff";
-        ctx.shadowColor = "rgba(255, 212, 71, 0.42)";
-        ctx.shadowBlur = 34;
-        ctx.fillText(playerLabel, W / 2, 505, W - 180);
-        ctx.restore();
-
-        // Sleek Rank Pill under Name
-        const rank = getRankTitle(state.level).toUpperCase();
-        const pillW = 480;
-        const pillH = 64;
-        const pillX = (W - pillW) / 2;
-        const pillY = 555;
-        const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
-        pillGrad.addColorStop(0, "#ffd447");
-        pillGrad.addColorStop(1, "#ffdf78");
-        ctx.fillStyle = pillGrad;
-        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 32);
-        ctx.fill();
-
-        ctx.fillStyle = "#070810";
-        ctx.font = `800 28px ${sansFont}`;
-        ctx.fillText(rank, W / 2, pillY + 42);
-
-        // 5. Minimalist Glass Score Bar (Level + Time side by side)
-        const cardX = 108;
-        const cardY = 740;
-        const cardW = W - 216;
-        const cardH = 380;
-        const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
-
-        ctx.save();
-        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 38);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
-        ctx.lineWidth = 2;
+        // Strikethrough on 2026
+        ctx.strokeStyle = "#d94b38";
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(cardX + cardW * 0.14, routeY - 22);
+        ctx.lineTo(cardX + cardW * 0.36, routeY - 12);
         ctx.stroke();
-        ctx.restore();
 
-        // Thin vertical center divider
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.28)";
+        // Animated Airplane flying toward 2027
+        const planeProgress = 0.35 + ((Math.sin(tSec * 2.1) + 1) * 0.5) * 0.3;
+        const planeX = cardX + cardW * planeProgress;
+        ctx.strokeStyle = "rgba(156, 112, 27, 0.38)";
+        ctx.setLineDash([8, 8]);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cardX + cardW * 0.38, routeY - 18);
+        ctx.lineTo(cardX + cardW * 0.62, routeY - 18);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = "#1b140f";
+        ctx.font = `700 38px ${sansFont}`;
+        ctx.fillText("✈", planeX, routeY - 6);
+
+        ctx.fillStyle = "#1b140f";
+        ctx.font = `900 68px ${serifFont}`;
+        ctx.fillText("2027", cardX + cardW * 0.75, routeY);
+
+        ctx.fillStyle = "#9c701b";
+        ctx.font = `700 18px ${monoFont}`;
+        ctx.fillText("DEPARTED: EXPIRED", cardX + cardW * 0.25, routeY + 34);
+        ctx.fillText("ARRIVAL: FRESH START", cardX + cardW * 0.75, routeY + 34);
+
+        // Divider line
+        ctx.strokeStyle = "rgba(27, 20, 15, 0.12)";
         ctx.lineWidth = 2;
         ctx.beginPath();
-        ctx.moveTo(W / 2, cardY + 70);
-        ctx.lineTo(W / 2, cardY + cardH - 70);
+        ctx.moveTo(cardX + 54, cardY + 235);
+        ctx.lineTo(cardX + cardW - 54, cardY + 235);
         ctx.stroke();
 
-        // Left: Level
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 24px ${monoFont}`;
-        ctx.fillText("LEVEL", cardX + cardW * 0.25, cardY + 100);
+        // Highlighted Passenger / Player Name
+        ctx.fillStyle = "#8d7964";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText("PASSENGER  •  MIDNIGHT 2027", CW / 2, cardY + 298);
 
-        ctx.fillStyle = "#ffd447";
-        ctx.font = `900 164px ${monoFont}`;
-        ctx.fillText(String(state.level).padStart(2, "0"), cardX + cardW * 0.25, cardY + 280);
+        const cleanName = (info.name || "CHALLENGER").toUpperCase();
+        let nameSize = 94;
+        if (cleanName.length > 9) nameSize = 68;
+        else if (cleanName.length > 6) nameSize = 80;
 
-        // Right: Time
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 24px ${monoFont}`;
-        ctx.fillText("TIME", cardX + cardW * 0.75, cardY + 100);
+        ctx.fillStyle = "#18110c";
+        ctx.font = `900 ${nameSize}px ${sansFont}`;
+        ctx.fillText(cleanName, CW / 2, cardY + 402, cardW - 100);
 
-        ctx.fillStyle = "#00f0ff";
-        ctx.font = `900 84px ${monoFont}`;
-        ctx.fillText(`${totalSec}s`, cardX + cardW * 0.75, cardY + 256);
-
-        // 6. Clean New Year Motto
-        ctx.fillStyle = "#f3f6ff";
-        ctx.font = `700 40px ${sansFont}`;
-        ctx.fillText("Spot 2027. Beat the Clock.", W / 2, 1280);
-
-        ctx.fillStyle = "rgba(255, 212, 71, 0.85)";
-        ctx.font = `600 26px ${sansFont}`;
-        ctx.fillText("2027 is a prime year  •  Starts Friday", W / 2, 1340);
-
-        // 7. Clean Footer Site Pill
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `600 28px ${sansFont}`;
-        ctx.fillText("Think you can beat me before 12 AM?", W / 2, 1525);
-
-        const ctaW = 620;
-        const ctaH = 92;
-        const ctaX = (W - ctaW) / 2;
-        const ctaY = 1575;
-        drawRoundedRect(ctx, ctaX, ctaY, ctaW, ctaH, 46);
-        ctx.fillStyle = "rgba(0, 240, 255, 0.1)";
+        // Champagne Gold Rank Badge
+        const rank = getRankTitle(info.level).toUpperCase();
+        const pillW = 500;
+        const pillH = 60;
+        const pillX = (CW - pillW) / 2;
+        const pillY = cardY + 444;
+        const goldGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+        goldGrad.addColorStop(0, "#d49b27");
+        goldGrad.addColorStop(0.5, "#f0c85a");
+        goldGrad.addColorStop(1, "#c88d1c");
+        ctx.fillStyle = goldGrad;
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 30);
         ctx.fill();
-        ctx.strokeStyle = "rgba(0, 240, 255, 0.7)";
-        ctx.lineWidth = 2.5;
+
+        ctx.fillStyle = "#18110c";
+        ctx.font = `800 26px ${sansFont}`;
+        ctx.fillText(`✦  ${rank}  ✦`, CW / 2, pillY + 39);
+
+        // Perforated Ticket Tear Line with Side Notches
+        const tearY = cardY + 565;
+        ctx.save();
+        ctx.strokeStyle = "rgba(27, 20, 15, 0.22)";
+        ctx.setLineDash([12, 12]);
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(cardX + 40, tearY);
+        ctx.lineTo(cardX + cardW - 40, tearY);
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#19110c";
+        ctx.beginPath();
+        ctx.arc(cardX, tearY, 26, 0, Math.PI * 2);
+        ctx.arc(cardX + cardW, tearY, 26, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Stats Section (Level Reached & Time)
+        const statY = tearY + 75;
+        const totalSec = (Number(info.timeMs || 0) / 1000).toFixed(2);
+
+        ctx.fillStyle = "#8d7964";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText("LEVEL REACHED", cardX + cardW * 0.27, statY);
+        ctx.fillText("TOTAL TIME", cardX + cardW * 0.73, statY);
+
+        ctx.fillStyle = "#18110c";
+        ctx.font = `900 156px ${monoFont}`;
+        ctx.fillText(String(info.level).padStart(2, "0"), cardX + cardW * 0.27, statY + 160);
+
+        ctx.fillStyle = "#9c701b";
+        ctx.font = `900 84px ${monoFont}`;
+        ctx.fillText(`${totalSec}s`, cardX + cardW * 0.73, statY + 138);
+
+        // Vertical hairline between stats
+        ctx.strokeStyle = "rgba(27, 20, 15, 0.14)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(CW / 2, statY - 12);
+        ctx.lineTo(CW / 2, statY + 178);
         ctx.stroke();
 
-        ctx.fillStyle = "#00f0ff";
-        ctx.font = `800 36px ${monoFont}`;
-        ctx.fillText(SITE_HOST, W / 2, ctaY + 58);
+        // New Year Editorial Note & Fun Fact
+        const noteY = tearY + 325;
+        drawRoundedRect(ctx, cardX + 64, noteY, cardW - 128, 138, 22);
+        ctx.fillStyle = "rgba(212, 155, 39, 0.12)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(186, 134, 34, 0.32)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
 
-        return new Promise((resolve) => {
-          canvas.toBlob((blob) => resolve(blob), "image/png");
-        });
+        ctx.fillStyle = "#18110c";
+        ctx.font = `italic 700 32px ${serifFont}`;
+        ctx.fillText("“Spot 2027. Leave 2026 Behind.”", CW / 2, noteY + 58);
+
+        ctx.fillStyle = "#7d6020";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText("2027 IS A PRIME NUMBER  •  STARTS FRIDAY", CW / 2, noteY + 106);
+
+        // Faux Boarding Pass Barcode + Website CTA
+        const barY = cardY + cardH - 310;
+        const barStartX = CW / 2 - 210;
+        let bx = barStartX;
+        let bSeed = 2027 + info.level;
+        while (bx < barStartX + 420) {
+          bSeed = (bSeed * 1103515245 + 12345) % 2147483648;
+          const bw = 3 + (bSeed % 7);
+          const gap = 3 + ((bSeed >> 3) % 5);
+          ctx.fillStyle = "#1b140f";
+          ctx.fillRect(bx, barY, bw, 58);
+          bx += bw + gap;
+        }
+
+        ctx.fillStyle = "#8d7964";
+        ctx.font = `700 22px ${sansFont}`;
+        ctx.fillText("THINK YOU CAN BEAT ME BEFORE 12:00 AM?", CW / 2, barY + 115);
+
+        const ctaW = 580;
+        const ctaH = 82;
+        const ctaX = (CW - ctaW) / 2;
+        const ctaY = barY + 145;
+        drawRoundedRect(ctx, ctaX, ctaY, ctaW, ctaH, 41);
+        ctx.fillStyle = "#18110c";
+        ctx.fill();
+
+        ctx.fillStyle = "#ffe599";
+        ctx.font = `800 34px ${monoFont}`;
+        ctx.fillText(SITE_HOST, CW / 2, ctaY + 52);
+
+        ctx.restore();
       }
 
-      // =========================================================
-      // ENGRAVED #1 PLAQUE & PUBLISHED WINNER CARD (1080x1440 PNG)
-      // =========================================================
-      async function generateEngravedCard(info) {
-        const W = 1080;
-        const H = 1440;
-        const canvas = document.createElement("canvas");
-        canvas.width = W;
-        canvas.height = H;
-        const ctx = canvas.getContext("2d");
+      function drawEngravedCardFrame(ctx, W, H, tSec, info) {
         const monoFont = 'Consolas, Menlo, "Courier New", monospace';
         const sansFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+        const serifFont = 'Georgia, "Times New Roman", serif';
 
-        // 1. Sleek brushed obsidian metal base
-        const metalBg = ctx.createLinearGradient(0, 0, W, H);
-        metalBg.addColorStop(0, "#090a11");
-        metalBg.addColorStop(0.5, "#131624");
-        metalBg.addColorStop(1, "#07080e");
-        ctx.fillStyle = metalBg;
-        ctx.fillRect(0, 0, W, H);
-
-        // Soft New Year champagne sheen
-        const sheen = ctx.createRadialGradient(W * 0.5, H * 0.34, 30, W * 0.5, H * 0.34, 580);
-        sheen.addColorStop(0, "rgba(255, 212, 71, 0.14)");
-        sheen.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = sheen;
-        ctx.fillRect(0, 0, W, H);
-
-        // Subtle brushed titanium lines
-        ctx.fillStyle = "rgba(255, 255, 255, 0.015)";
-        for (let y = 0; y < H; y += 5) {
-          ctx.fillRect(0, y, W, 1);
-        }
-
-        // Subtle New Year star sparkles
-        let seed = 777 + (info.level || 1) * 23;
-        const nextRand = () => {
-          seed = (seed * 1664525 + 1013904223) % 4294967296;
-          return seed / 4294967296;
-        };
-        for (let i = 0; i < 24; i++) {
-          const sx = 110 + nextRand() * (W - 220);
-          const sy = 110 + nextRand() * (H - 220);
-          ctx.save();
-          ctx.globalAlpha = 0.18 + nextRand() * 0.35;
-          ctx.fillStyle = "#ffd447";
-          ctx.beginPath();
-          ctx.arc(sx, sy, 1.5 + nextRand() * 2.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-        }
-
-        // 2. Clean double beveled gold engraved border
         ctx.save();
-        drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 38);
-        ctx.strokeStyle = "#3c2a08";
-        ctx.lineWidth = 8;
+        ctx.scale(W / 1080, H / 1440);
+        const CW = 1080;
+        const CH = 1440;
+
+        // Animated Bye 2026 / Hello 2027 Champagne Background
+        drawBye2026Hello2027Bg(ctx, CW, CH, tSec, 777 + (info.level || 1) * 29);
+
+        // Centered Luxury Engraved Brass & Espresso Plaque
+        const pX = 82;
+        const pY = 128;
+        const pW = CW - 164;
+        const pH = CH - 256;
+
+        ctx.save();
+        ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+        ctx.shadowBlur = 44;
+        ctx.shadowOffsetY = 16;
+        drawRoundedRect(ctx, pX, pY, pW, pH, 38);
+        const plaqueGrad = ctx.createLinearGradient(pX, pY, pX + pW, pY + pH);
+        plaqueGrad.addColorStop(0, "#1c150f");
+        plaqueGrad.addColorStop(0.5, "#261c13");
+        plaqueGrad.addColorStop(1, "#140f0b");
+        ctx.fillStyle = plaqueGrad;
+        ctx.fill();
+        ctx.restore();
+
+        // Fine brushed brass lines on plaque
+        ctx.save();
+        drawRoundedRect(ctx, pX, pY, pW, pH, 38);
+        ctx.clip();
+        ctx.fillStyle = "rgba(255, 224, 150, 0.02)";
+        for (let y = pY; y < pY + pH; y += 5) {
+          ctx.fillRect(pX, y, pW, 1);
+        }
+        ctx.restore();
+
+        // Double beveled gold engraved frame
+        ctx.save();
+        drawRoundedRect(ctx, pX + 12, pY + 12, pW - 24, pH - 24, 30);
+        ctx.strokeStyle = "#3f2c09";
+        ctx.lineWidth = 7;
         ctx.stroke();
 
-        const goldEdge = ctx.createLinearGradient(52, 52, W - 52, H - 52);
-        goldEdge.addColorStop(0, "#fff2b2");
-        goldEdge.addColorStop(0.5, "#ffd447");
-        goldEdge.addColorStop(1, "#b88618");
+        const goldEdge = ctx.createLinearGradient(pX, pY, pX + pW, pY + pH);
+        goldEdge.addColorStop(0, "#fff2bd");
+        goldEdge.addColorStop(0.5, "#e6b84c");
+        goldEdge.addColorStop(1, "#a87619");
         ctx.strokeStyle = goldEdge;
         ctx.lineWidth = 3;
         ctx.stroke();
 
-        drawRoundedRect(ctx, 76, 76, W - 152, H - 152, 28);
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.25)";
+        drawRoundedRect(ctx, pX + 30, pY + 30, pW - 60, pH - 60, 22);
+        ctx.strokeStyle = "rgba(255, 224, 130, 0.25)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
 
-        // Corner New Year stars
-        ctx.fillStyle = "#ffd447";
-        ctx.font = `700 26px ${sansFont}`;
+        // Engraved corner stars
+        ctx.fillStyle = "#ffe599";
+        ctx.font = `700 22px ${sansFont}`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
-        [[76, 76], [W - 76, 76], [76, H - 76], [W - 76, H - 76]].forEach(([x, y]) => {
-          ctx.fillText("✦", x, y);
+        [[pX + 30, pY + 30], [pX + pW - 30, pY + 30], [pX + 30, pY + pH - 30], [pX + pW - 30, pY + pH - 30]].forEach(([rx, ry]) => {
+          ctx.fillText("✦", rx, ry);
         });
         ctx.textBaseline = "alphabetic";
 
-        // 3. Minimalist Header
-        const badgeText = info.isFinalWinner
-          ? "OFFICIAL 2027 CHAMPION"
-          : "CURRENT FIRST PLACE";
+        // Ribbon Header
+        const badgeText = info.isFinalWinner ? "OFFICIAL 2027 CHAMPION" : "CURRENT FIRST PLACE";
         const subText = info.isFinalWinner
           ? "NEW YEAR 2027  •  FINAL VERIFIED WINNER"
-          : "NEW YEAR'S EVE 2026  •  LIVE #1 RECORD";
+          : "BYE 2026  •  LIVE #1 RECORD HOLDER";
 
         const ribW = 540;
-        const ribH = 58;
-        const ribX = (W - ribW) / 2;
-        const ribY = 128;
+        const ribH = 56;
+        const ribX = (CW - ribW) / 2;
+        const ribY = pY + 64;
         ctx.fillStyle = goldEdge;
-        drawRoundedRect(ctx, ribX, ribY, ribW, ribH, 29);
+        drawRoundedRect(ctx, ribX, ribY, ribW, ribH, 28);
         ctx.fill();
 
-        ctx.fillStyle = "#08080e";
-        ctx.font = `900 26px ${sansFont}`;
-        ctx.fillText(badgeText, W / 2, ribY + 38);
+        ctx.fillStyle = "#16100a";
+        ctx.font = `900 25px ${sansFont}`;
+        ctx.fillText(badgeText, CW / 2, ribY + 37);
 
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `600 22px ${monoFont}`;
-        ctx.fillText(subText, W / 2, 232);
+        ctx.fillStyle = "#c9b394";
+        ctx.font = `600 20px ${monoFont}`;
+        ctx.fillText(subText, CW / 2, ribY + 94);
 
-        // 4. Engraved Nameplate (Recessed obsidian + chiseled gold name)
-        const plateX = 110;
-        const plateY = 285;
-        const plateW = W - 220;
-        const plateH = 265;
+        // Recessed Engraved Nameplate
+        const plateX = pX + 54;
+        const plateY = pY + 195;
+        const plateW = pW - 108;
+        const plateH = 240;
 
-        drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 26);
-        ctx.fillStyle = "#06070c";
+        drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 22);
+        ctx.fillStyle = "#0e0a07";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.45)";
+        ctx.strokeStyle = "rgba(255, 224, 130, 0.45)";
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `600 21px ${monoFont}`;
-        ctx.fillText("ENGRAVED FOR", W / 2, plateY + 60);
+        ctx.fillStyle = "#b9a180";
+        ctx.font = `600 20px ${monoFont}`;
+        ctx.fillText("ENGRAVED IN HONOR OF", CW / 2, plateY + 52);
 
         const cleanName = (info.name || "CHAMPION").toUpperCase();
-        let nameSize = 92;
-        if (cleanName.length > 9) nameSize = 70;
-        else if (cleanName.length > 6) nameSize = 80;
+        let nameSize = 86;
+        if (cleanName.length > 9) nameSize = 64;
+        else if (cleanName.length > 6) nameSize = 74;
 
-        // Chiseled gold engraving effect
-        ctx.font = `900 ${nameSize}px ${sansFont}`;
-        ctx.fillStyle = "#2b1d04";
-        ctx.fillText(cleanName, W / 2 - 2, plateY + 165 - 2, plateW - 64);
-        ctx.fillStyle = "#fff4bd";
-        ctx.fillText(cleanName, W / 2 + 1, plateY + 165 + 1, plateW - 64);
-        ctx.fillStyle = "#ffd447";
-        ctx.fillText(cleanName, W / 2, plateY + 165, plateW - 64);
+        ctx.font = `900 ${nameSize}px ${serifFont}`;
+        ctx.fillStyle = "#2b1c05";
+        ctx.fillText(cleanName, CW / 2 - 2, plateY + 150 - 2, plateW - 56);
+        ctx.fillStyle = "#fff5cc";
+        ctx.fillText(cleanName, CW / 2 + 1, plateY + 150 + 1, plateW - 56);
+        ctx.fillStyle = "#ffd86b";
+        ctx.fillText(cleanName, CW / 2, plateY + 150, plateW - 56);
 
-        ctx.fillStyle = "#00f0ff";
-        ctx.font = `700 23px ${sansFont}`;
-        ctx.fillText(getRankTitle(info.level).toUpperCase(), W / 2, plateY + 224);
+        ctx.fillStyle = "#ffe599";
+        ctx.font = `700 22px ${sansFont}`;
+        ctx.fillText(`✦  ${getRankTitle(info.level).toUpperCase()}  ✦`, CW / 2, plateY + 204);
 
-        // 5. Clean Divided Stats Row (Level | Exact Time)
-        const statY = 595;
-        const statH = 215;
+        // Divided Stats Row (Level | Exact Millisecond Time)
+        const statY = pY + 470;
+        const statH = 195;
         const exactSec = (Number(info.timeMs || 0) / 1000).toFixed(3);
 
-        drawRoundedRect(ctx, 110, statY, W - 220, statH, 24);
-        ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
+        drawRoundedRect(ctx, plateX, statY, plateW, statH, 22);
+        ctx.fillStyle = "rgba(255, 235, 190, 0.04)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.25)";
+        ctx.strokeStyle = "rgba(255, 224, 130, 0.28)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
 
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.28)";
         ctx.beginPath();
-        ctx.moveTo(W / 2, statY + 42);
-        ctx.lineTo(W / 2, statY + statH - 42);
+        ctx.moveTo(CW / 2, statY + 34);
+        ctx.lineTo(CW / 2, statY + statH - 34);
         ctx.stroke();
 
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 21px ${monoFont}`;
-        ctx.fillText("LEVEL REACHED", 110 + (W - 220) * 0.25, statY + 58);
-        ctx.fillText("EXACT TIME", 110 + (W - 220) * 0.75, statY + 58);
+        ctx.fillStyle = "#b9a180";
+        ctx.font = `700 20px ${monoFont}`;
+        ctx.fillText("LEVEL REACHED", plateX + plateW * 0.25, statY + 52);
+        ctx.fillText("EXACT TIME", plateX + plateW * 0.75, statY + 52);
 
-        ctx.fillStyle = "#ffd447";
-        ctx.font = `900 102px ${monoFont}`;
-        ctx.fillText(String(info.level).padStart(2, "0"), 110 + (W - 220) * 0.25, statY + 162);
+        ctx.fillStyle = "#ffd86b";
+        ctx.font = `900 94px ${monoFont}`;
+        ctx.fillText(String(info.level).padStart(2, "0"), plateX + plateW * 0.25, statY + 150);
 
-        ctx.fillStyle = "#00f0ff";
-        ctx.font = `900 66px ${monoFont}`;
-        ctx.fillText(`${exactSec}s`, 110 + (W - 220) * 0.75, statY + 150);
+        ctx.fillStyle = "#fff3d1";
+        ctx.font = `900 62px ${monoFont}`;
+        ctx.fillText(`${exactSec}s`, plateX + plateW * 0.75, statY + 140);
 
-        // 6. Engraved Proof Word Seal
-        const proofY = 855;
-        const proofH = 265;
-        drawRoundedRect(ctx, 110, proofY, W - 220, proofH, 26);
-        ctx.fillStyle = "#07080e";
+        // Engraved Proof Word Seal Box
+        const proofY = pY + 700;
+        const proofH = 250;
+        drawRoundedRect(ctx, plateX, proofY, plateW, proofH, 22);
+        ctx.fillStyle = "#0e0a07";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.65)";
+        ctx.strokeStyle = "rgba(255, 224, 130, 0.65)";
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = "#ffd447";
-        ctx.font = `700 21px ${monoFont}`;
-        ctx.fillText("✦   ENGRAVED PROOF WORD   ✦", W / 2, proofY + 58);
+        ctx.fillStyle = "#ffd86b";
+        ctx.font = `700 20px ${monoFont}`;
+        ctx.fillText("✦   ENGRAVED PROOF WORD   ✦", CW / 2, proofY + 52);
 
         const wordText = (info.proofWord || "UNCLAIMED").toUpperCase();
-        let wordSize = 74;
-        if (wordText.length > 13) wordSize = 50;
-        else if (wordText.length > 9) wordSize = 58;
+        let wordSize = 70;
+        if (wordText.length > 13) wordSize = 48;
+        else if (wordText.length > 9) wordSize = 56;
 
         ctx.font = `900 ${wordSize}px ${monoFont}`;
-        ctx.fillStyle = "#261a04";
-        ctx.fillText(wordText, W / 2 - 2, proofY + 152 - 2, W - 280);
-        ctx.fillStyle = "#fff8d6";
-        ctx.fillText(wordText, W / 2, proofY + 152, W - 280);
+        ctx.fillStyle = "#2b1c05";
+        ctx.fillText(wordText, CW / 2 - 2, proofY + 144 - 2, plateW - 56);
+        ctx.fillStyle = "#fff7db";
+        ctx.fillText(wordText, CW / 2, proofY + 144, plateW - 56);
 
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `600 20px ${sansFont}`;
+        ctx.fillStyle = "#b9a180";
+        ctx.font = `600 19px ${sansFont}`;
         ctx.fillText(
           info.isFinalWinner
             ? "Verified Official Winner  •  12:00 AM"
             : "Keep Private Until 12:00 AM Winner Announcement",
-          W / 2,
-          proofY + 216
+          CW / 2,
+          proofY + 206
         );
 
-        // 7. Footer
-        ctx.fillStyle = "#00f0ff";
+        // Plaque Footer
+        ctx.fillStyle = "#ffe599";
         ctx.font = `800 32px ${monoFont}`;
-        ctx.fillText(SITE_HOST, W / 2, 1245);
+        ctx.fillText(SITE_HOST, CW / 2, pY + pH - 115);
 
-        ctx.fillStyle = "rgba(255, 212, 71, 0.68)";
-        ctx.font = `600 20px ${sansFont}`;
-        ctx.fillText("MIDNIGHT 2027  •  NEW YEAR'S EDITION", W / 2, 1295);
+        ctx.fillStyle = "#b9a180";
+        ctx.font = `600 19px ${sansFont}`;
+        ctx.fillText("MIDNIGHT 2027  •  NEW YEAR'S EDITION", CW / 2, pY + pH - 68);
 
+        ctx.restore();
+      }
+
+      async function renderCardBlob(drawFn, W, H, info) {
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        drawFn(ctx, W, H, 0.72, info);
         return new Promise((resolve) => {
           canvas.toBlob((blob) => resolve(blob), "image/png");
         });
       }
 
+      async function generateStoryCard() {
+        const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
+        return renderCardBlob(drawStoryCardFrame, 1080, 1920, {
+          name: activeName || "CHALLENGER",
+          level: state.level,
+          timeMs: Math.round(state.totalElapsedMs)
+        });
+      }
+
+      async function generateEngravedCard(info) {
+        return renderCardBlob(drawEngravedCardFrame, 1080, 1440, info);
+      }
+
+      // Live Animated Canvas Preview Controller
+      let activeCardAnimRaf = 0;
+
+      function stopCardAnimation() {
+        if (activeCardAnimRaf) {
+          cancelAnimationFrame(activeCardAnimRaf);
+          activeCardAnimRaf = 0;
+        }
+      }
+
+      function startCardAnimation(canvas, drawFn, getInfoFn) {
+        stopCardAnimation();
+        const ctx = canvas.getContext("2d");
+        const startTs = performance.now();
+        const tick = (now) => {
+          const tSec = (now - startTs) / 1000;
+          drawFn(ctx, canvas.width, canvas.height, tSec, getInfoFn());
+          activeCardAnimRaf = requestAnimationFrame(tick);
+        };
+        activeCardAnimRaf = requestAnimationFrame(tick);
+      }
+
+      // Export 3.2s Animated Video (MP4/WebM) of the Bye-2026/Hello-2027 Card
+      async function exportAnimatedCardVideo(drawFn, W, H, info, filenameBase, triggerBtn) {
+        const prevLabel = triggerBtn ? triggerBtn.textContent : "";
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.textContent = "RENDERING...";
+        }
+
+        try {
+          const testCanvas = document.createElement("canvas");
+          testCanvas.width = W;
+          testCanvas.height = H;
+          if (typeof testCanvas.captureStream !== "function" || typeof MediaRecorder === "undefined") {
+            const fallbackBlob = await renderCardBlob(drawFn, W === 720 ? 1080 : W, H === 1280 ? 1920 : 1440, info);
+            if (fallbackBlob) downloadBlob(fallbackBlob, `${filenameBase}.png`);
+            showToast("Video unsupported here — saved HD PNG!");
+            return;
+          }
+
+          const mimeCandidates = [
+            "video/mp4;codecs=avc1",
+            "video/mp4",
+            "video/webm;codecs=vp9",
+            "video/webm;codecs=vp8",
+            "video/webm"
+          ];
+          let mimeType = "";
+          if (typeof MediaRecorder.isTypeSupported === "function") {
+            mimeType = mimeCandidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+          }
+
+          const ctx = testCanvas.getContext("2d");
+          const stream = testCanvas.captureStream(30);
+          const recorder = mimeType ? new MediaRecorder(stream, { mimeType }) : new MediaRecorder(stream);
+          const chunks = [];
+          recorder.ondataavailable = (e) => {
+            if (e.data && e.data.size > 0) chunks.push(e.data);
+          };
+
+          const donePromise = new Promise((resolve) => {
+            recorder.onstop = () => {
+              const outType = recorder.mimeType || mimeType || "video/webm";
+              resolve(new Blob(chunks, { type: outType }));
+            };
+          });
+
+          recorder.start(120);
+          const durationMs = 3200;
+          const t0 = performance.now();
+          await new Promise((resolve) => {
+            const step = (now) => {
+              const elapsed = now - t0;
+              drawFn(ctx, W, H, elapsed / 1000, info);
+              if (elapsed < durationMs) {
+                requestAnimationFrame(step);
+              } else {
+                resolve();
+              }
+            };
+            requestAnimationFrame(step);
+          });
+          recorder.stop();
+
+          const videoBlob = await donePromise;
+          const isMp4 = videoBlob.type.includes("mp4");
+          const ext = isMp4 ? "mp4" : "webm";
+          const fileName = `${filenameBase}.${ext}`;
+          const file = new File([videoBlob], fileName, { type: videoBlob.type });
+
+          if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
+            try {
+              await navigator.share({ title: "MIDNIGHT 2027 Animated Card", files: [file] });
+              showToast("Animated card shared!");
+              return;
+            } catch (err) {
+              if (err && err.name === "AbortError") return;
+            }
+          }
+
+          downloadBlob(videoBlob, fileName);
+          showToast(`Animated ${ext.toUpperCase()} saved!`);
+        } catch (_) {
+          const fallbackBlob = await renderCardBlob(drawFn, 1080, H === 1280 ? 1920 : 1440, info);
+          if (fallbackBlob) downloadBlob(fallbackBlob, `${filenameBase}.png`);
+          showToast("Saved HD PNG instead!");
+        } finally {
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.textContent = prevLabel;
+          }
+        }
+      }
+
       let activeEngravedBlob = null;
-      let activeEngravedUrl = "";
+      let activeEngravedEntry = null;
+      let activeEngravedFinal = false;
       let activeEngravedFilename = "midnight-2027-first-place.png";
 
       async function openEngravedModal(entry, isFinalWinner) {
-        const blob = await generateEngravedCard({
-          name: entry.name,
-          level: entry.level,
-          timeMs: entry.timeMs,
-          proofWord: entry.proofWord,
-          isFinalWinner
-        });
-        if (!blob) {
-          showToast("Could not generate engraved card");
-          return;
-        }
-        if (activeEngravedUrl) URL.revokeObjectURL(activeEngravedUrl);
-        activeEngravedBlob = blob;
-        activeEngravedUrl = URL.createObjectURL(blob);
+        activeEngravedEntry = entry;
+        activeEngravedFinal = isFinalWinner;
         activeEngravedFilename = isFinalWinner
           ? "midnight-2027-official-winner.png"
           : `midnight-2027-rank1-${entry.name.toLowerCase().replace(/[^a-z0-9]/g, "") || "champ"}.png`;
 
         engravedBadge.textContent = isFinalWinner ? "🏆 OFFICIAL 2027 WINNER" : "✦ CURRENT FIRST PLACE";
         engravedTitle.textContent = isFinalWinner ? "OFFICIAL WINNER CARD" : "YOUR ENGRAVED CARD";
-        engravedPreviewImg.src = activeEngravedUrl;
+        proofTipBox.classList.remove("highlight");
         engravedCardModal.classList.add("active");
+
+        startCardAnimation(
+          engravedPreviewCanvas,
+          drawEngravedCardFrame,
+          () => ({
+            name: entry.name,
+            level: entry.level,
+            timeMs: entry.timeMs,
+            proofWord: entry.proofWord,
+            isFinalWinner
+          })
+        );
+
+        activeEngravedBlob = await generateEngravedCard({
+          name: entry.name,
+          level: entry.level,
+          timeMs: entry.timeMs,
+          proofWord: entry.proofWord,
+          isFinalWinner
+        });
       }
 
       claimForm.addEventListener("submit", async (e) => {
@@ -3539,7 +3884,13 @@
         }
       });
 
-      btnEngravedDownload.addEventListener("click", () => {
+      btnEngravedDownload.addEventListener("click", async () => {
+        if (!activeEngravedBlob && activeEngravedEntry) {
+          activeEngravedBlob = await generateEngravedCard({
+            ...activeEngravedEntry,
+            isFinalWinner: activeEngravedFinal
+          });
+        }
         if (!activeEngravedBlob) return;
         downloadBlob(activeEngravedBlob, activeEngravedFilename);
         proofTipBox.classList.add("highlight");
@@ -3548,6 +3899,12 @@
       });
 
       btnEngravedShare.addEventListener("click", async () => {
+        if (!activeEngravedBlob && activeEngravedEntry) {
+          activeEngravedBlob = await generateEngravedCard({
+            ...activeEngravedEntry,
+            isFinalWinner: activeEngravedFinal
+          });
+        }
         if (!activeEngravedBlob) return;
         const file = new File([activeEngravedBlob], activeEngravedFilename, { type: "image/png" });
         const text = `I just claimed #1 on MIDNIGHT 2027! Verify at ${SITE_URL}`;
@@ -3558,19 +3915,32 @@
         await shareWithPayloads(payloads, { blob: activeEngravedBlob, file, fileName: activeEngravedFilename }, SITE_URL, text);
       });
 
+      btnEngravedVideo.addEventListener("click", () => {
+        if (!activeEngravedEntry) return;
+        exportAnimatedCardVideo(
+          drawEngravedCardFrame,
+          720,
+          960,
+          { ...activeEngravedEntry, isFinalWinner: activeEngravedFinal },
+          activeEngravedFilename.replace(/\.png$/i, ""),
+          btnEngravedVideo
+        );
+      });
+
       btnEngravedClose.addEventListener("click", () => {
         engravedCardModal.classList.remove("active");
+        stopCardAnimation();
       });
 
       // =========================================================
       // PUBLISH OFFICIAL WINNER AT 12:00 AM JAN 1, 2027
       // =========================================================
       let finalWinnerBlob = null;
-      let finalWinnerUrl = "";
       let finalWinnerEntry = null;
 
       async function publishFinalWinner() {
         cancelAnimationFrame(state.rafId);
+        stopCardAnimation();
         state.lockedInput = true;
         if (state.phase === "playing" || state.phase === "revive") {
           state.phase = "ended";
@@ -3578,6 +3948,7 @@
         reviveModal.classList.remove("active");
         championClaimModal.classList.remove("active");
         engravedCardModal.classList.remove("active");
+        storyCardModal.classList.remove("active");
         setScreen("winner");
 
         winnerMeta.textContent = "FETCHING OFFICIAL 2027 CHAMPION...";
@@ -3595,20 +3966,26 @@
         const proofLabel = winner.proofWord ? ` • WORD: ${winner.proofWord.toUpperCase()}` : "";
         winnerMeta.textContent = `${winner.name.toUpperCase()} • LVL ${String(winner.level).padStart(2, "0")} • ${exactSec}s${proofLabel}`;
 
-        const blob = await generateEngravedCard({
+        winnerPreviewCanvas.style.display = "block";
+        startCardAnimation(
+          winnerPreviewCanvas,
+          drawEngravedCardFrame,
+          () => ({
+            name: winner.name,
+            level: winner.level,
+            timeMs: winner.timeMs,
+            proofWord: winner.proofWord || "UNCLAIMED",
+            isFinalWinner: true
+          })
+        );
+
+        finalWinnerBlob = await generateEngravedCard({
           name: winner.name,
           level: winner.level,
           timeMs: winner.timeMs,
           proofWord: winner.proofWord || "UNCLAIMED",
           isFinalWinner: true
         });
-        if (blob) {
-          if (finalWinnerUrl) URL.revokeObjectURL(finalWinnerUrl);
-          finalWinnerBlob = blob;
-          finalWinnerUrl = URL.createObjectURL(blob);
-          winnerCardImg.src = finalWinnerUrl;
-          winnerCardImg.style.display = "block";
-        }
       }
 
       btnWinnerDownload.addEventListener("click", () => {
@@ -3637,55 +4014,95 @@
         }
       });
 
+      btnWinnerVideo.addEventListener("click", () => {
+        if (!finalWinnerEntry) return;
+        exportAnimatedCardVideo(
+          drawEngravedCardFrame,
+          720,
+          960,
+          {
+            name: finalWinnerEntry.name,
+            level: finalWinnerEntry.level,
+            timeMs: finalWinnerEntry.timeMs,
+            proofWord: finalWinnerEntry.proofWord || "UNCLAIMED",
+            isFinalWinner: true
+          },
+          "midnight-2027-official-winner",
+          btnWinnerVideo
+        );
+      });
+
       btnWinnerLb.addEventListener("click", openLeaderboard);
 
       updateEventCountdown();
 
-      btnStory.addEventListener("click", async () => {
-        btnStory.disabled = true;
+      // =========================================================
+      // 9:16 STORY CARD MODAL (LIVE ANIMATED + PNG + VIDEO EXPORT)
+      // =========================================================
+      function getStoryCardInfo() {
+        const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
+        return {
+          name: activeName || "CHALLENGER",
+          level: state.level,
+          timeMs: Math.round(state.totalElapsedMs)
+        };
+      }
+
+      btnStory.addEventListener("click", () => {
+        storyCardModal.classList.add("active");
+        startCardAnimation(storyPreviewCanvas, drawStoryCardFrame, getStoryCardInfo);
+      });
+
+      btnStoryClose.addEventListener("click", () => {
+        storyCardModal.classList.remove("active");
+        stopCardAnimation();
+      });
+
+      storyCardModal.addEventListener("click", (e) => {
+        if (e.target === storyCardModal) {
+          storyCardModal.classList.remove("active");
+          stopCardAnimation();
+        }
+      });
+
+      btnStoryShare.addEventListener("click", async () => {
+        btnStoryShare.disabled = true;
         try {
           const card = await createStoryCardFile();
           if (!card) {
             showToast("Could not generate image");
             return;
           }
-
           const siteLinkText = `Play MIDNIGHT 2027: ${SITE_URL}`;
           const payloads = [
-            {
-              title: "MIDNIGHT 2027 Story Card",
-              text: siteLinkText,
-              url: SITE_URL,
-              files: [card.file]
-            },
-            {
-              title: "MIDNIGHT 2027 Story Card",
-              text: siteLinkText,
-              files: [card.file]
-            }
+            { title: "MIDNIGHT 2027 Story Card", text: siteLinkText, url: SITE_URL, files: [card.file] },
+            { title: "MIDNIGHT 2027 Story Card", text: siteLinkText, files: [card.file] }
           ];
-
-          if (navigator.share) {
-            for (const payload of payloads) {
-              if (!navigator.canShare || !navigator.canShare(payload)) continue;
-              try {
-                await navigator.share(payload);
-                showToast("Story Card & site link shared!");
-                return;
-              } catch (err) {
-                if (err && err.name === "AbortError") return;
-              }
-            }
-          }
-
-          downloadBlob(card.blob, card.fileName);
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(SITE_URL).catch(() => {});
-          }
-          showToast("Card saved & 2027.247esports.in copied!");
+          await shareWithPayloads(payloads, card, SITE_URL, null);
         } finally {
-          btnStory.disabled = false;
+          btnStoryShare.disabled = false;
         }
+      });
+
+      btnStoryDownload.addEventListener("click", async () => {
+        const card = await createStoryCardFile();
+        if (!card) return;
+        downloadBlob(card.blob, card.fileName);
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(SITE_URL).catch(() => {});
+        }
+        showToast("PNG saved & 2027.247esports.in copied!");
+      });
+
+      btnStoryVideo.addEventListener("click", () => {
+        exportAnimatedCardVideo(
+          drawStoryCardFrame,
+          720,
+          1280,
+          getStoryCardInfo(),
+          `midnight-2027-lvl${state.level}-story`,
+          btnStoryVideo
+        );
       });
     })();
   </script>
