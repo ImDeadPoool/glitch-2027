@@ -1200,7 +1200,7 @@
             id="end-name-input"
             class="end-name-input"
             maxlength="12"
-            placeholder="NAME FOR TOP 999..."
+            placeholder="NAME FOR TOP 10..."
             aria-label="Your name for leaderboard"
           >
           <button type="submit" class="btn btn-submit-score" id="btn-submit-score">SUBMIT</button>
@@ -1210,7 +1210,7 @@
           <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
           <div class="end-actions-row">
             <button type="button" class="btn btn-outline" id="btn-story">9:16 CARD</button>
-            <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">TOP 999</button>
+            <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">TOP 10</button>
           </div>
           <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
         </div>
@@ -1246,12 +1246,12 @@
     </div>
   </div>
 
-  <!-- GLOBAL TOP 999 LEADERBOARD MODAL -->
+  <!-- GLOBAL TOP 10 LEADERBOARD MODAL -->
   <div class="modal-overlay" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="lb-title">
     <div class="lb-card">
       <div class="lb-header">
         <div class="lb-title-group">
-          <h2 class="lb-title" id="lb-title">TOP 999 LEADERBOARD</h2>
+          <h2 class="lb-title" id="lb-title">TOP 10 LEADERBOARD</h2>
           <span class="lb-status" id="lb-status">LOADING...</span>
         </div>
         <div class="lb-header-btns">
@@ -1277,6 +1277,111 @@
   </div>
 
   <div class="toast" id="toast" role="status"></div>
+
+  <script type="module">
+    const firebaseConfig = {
+      apiKey: "AIzaSyA4jBPYlxBLgzu2z5UdcaQw6PX_3qvvHzQ",
+      authDomain: "leaderboards-8720c.firebaseapp.com",
+      projectId: "leaderboards-8720c",
+      storageBucket: "leaderboards-8720c.firebasestorage.app",
+      messagingSenderId: "1029863227112",
+      appId: "1:1029863227112:web:4bf15b181ead1bf81bd35d"
+    };
+
+    let sdkPromise = null;
+    function getFirestoreClient() {
+      if (!sdkPromise) {
+        sdkPromise = (async () => {
+          try {
+            const [{ initializeApp, getApps }, fs] = await Promise.all([
+              import("https://www.gstatic.com/firebasejs/11.0.2/firebase-app.js"),
+              import("https://www.gstatic.com/firebasejs/11.0.2/firebase-firestore.js")
+            ]);
+            const app = getApps().length ? getApps()[0] : initializeApp(firebaseConfig);
+            const db = fs.getFirestore(app);
+            return { db, fs };
+          } catch (_) {
+            return null;
+          }
+        })();
+      }
+      return sdkPromise;
+    }
+
+    window.__glitchFirestore = {
+      async submitScore(entry, isUpdate) {
+        try {
+          const client = await getFirestoreClient();
+          if (!client) return false;
+          const { db, fs } = client;
+          const docRef = fs.doc(db, "scores", entry.id);
+
+          if (isUpdate) {
+            try {
+              await fs.updateDoc(docRef, { name: entry.name });
+              return true;
+            } catch (err) {
+              if (!err || err.code !== "not-found") return false;
+            }
+          }
+
+          await fs.setDoc(docRef, {
+            id: entry.id,
+            name: entry.name,
+            level: entry.level,
+            timeMs: entry.timeMs,
+            createdAt: fs.serverTimestamp()
+          });
+          return true;
+        } catch (_) {
+          return false;
+        }
+      },
+
+      async fetchTop10() {
+        const client = await getFirestoreClient();
+        if (!client) return null;
+        const { db, fs } = client;
+        const scoresRef = fs.collection(db, "scores");
+        let snap;
+
+        try {
+          const q = fs.query(
+            scoresRef,
+            fs.orderBy("level", "desc"),
+            fs.orderBy("timeMs", "asc"),
+            fs.limit(10)
+          );
+          snap = await fs.getDocs(q);
+        } catch (err) {
+          if (err && err.code === "failed-precondition") {
+            const qFallback = fs.query(
+              scoresRef,
+              fs.orderBy("level", "desc"),
+              fs.limit(10)
+            );
+            snap = await fs.getDocs(qFallback);
+          } else {
+            throw err;
+          }
+        }
+
+        const rows = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d) {
+            rows.push({
+              id: d.id || docSnap.id,
+              name: d.name,
+              level: d.level,
+              timeMs: d.timeMs
+            });
+          }
+        });
+        return rows;
+      }
+    };
+  </script>
 
   <script>
     (() => {
@@ -1363,7 +1468,8 @@
         sequence: [],
         seqIndex: 0,
         lastRunId: "",
-        scoreSubmitted: false
+        scoreSubmitted: false,
+        remoteDocCreated: false
       };
 
       // Restore name & mute preference
@@ -1860,6 +1966,7 @@
         state.lockedInput = false;
         state.lastTickSecond = null;
         state.scoreSubmitted = false;
+        state.remoteDocCreated = false;
         state.phase = "playing";
 
         reviveModal.classList.remove("active");
@@ -1908,6 +2015,7 @@
         endTime.textContent = `${totalSec}s`;
 
         state.lastRunId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        state.remoteDocCreated = false;
         endNameInput.value = state.playerName;
 
         setScreen("end");
@@ -1968,28 +2076,18 @@
       });
 
       // =========================================================
-      // GLOBAL TOP 999 LEADERBOARD (Remote REST + Local Fallback)
+      // GLOBAL TOP 10 LEADERBOARD (Cloud Firestore + Local Cache)
       // =========================================================
-      /**
-       * To enable cross-device Live Global Top 999, set one of:
-       *   window.LEADERBOARD_CONFIG = { supabaseUrl: "https://XYZ.supabase.co", supabaseKey: "ANON_KEY", supabaseTable: "leaderboard" };
-       *   OR { firebaseUrl: "https://YOUR-APP-default-rtdb.firebaseio.com" };
-       *   OR { apiUrl: "https://your-api.example.com/leaderboard" };
-       */
       const LB_STORAGE_KEY = "glitch2027_lb_v1";
-      const LB_MAX_ENTRIES = 999;
+      const LB_MAX_ENTRIES = 10;
+      const LB_TIMEOUT_MS = 5000;
       let pendingSubmit = Promise.resolve();
 
-      function getLeaderboardConfig() {
-        return window.LEADERBOARD_CONFIG || {};
-      }
-
-      function hasRemoteBackend(cfg) {
-        return Boolean(
-          (cfg.supabaseUrl && cfg.supabaseKey) ||
-          cfg.firebaseUrl ||
-          cfg.apiUrl
-        );
+      function withTimeout(promise, ms) {
+        return Promise.race([
+          promise,
+          new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), ms))
+        ]);
       }
 
       function normalizeEntries(rawList) {
@@ -2033,93 +2131,33 @@
         local.push(entry);
         writeLocalBoard(normalizeEntries(local));
 
-        const cfg = getLeaderboardConfig();
         try {
-          if (cfg.supabaseUrl && cfg.supabaseKey) {
-            const table = cfg.supabaseTable || "leaderboard";
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/${encodeURIComponent(table)}`;
-            await fetch(endpoint, {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "apikey": cfg.supabaseKey,
-                "Authorization": `Bearer ${cfg.supabaseKey}`,
-                "Prefer": "return=minimal"
-              },
-              body: JSON.stringify({
-                name: entry.name,
-                level: entry.level,
-                time_ms: entry.timeMs
-              })
-            });
-          } else if (cfg.firebaseUrl) {
-            const safeId = encodeURIComponent(entry.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
-            const endpoint = `${cfg.firebaseUrl.replace(/\/$/, "")}/scores/${safeId}.json`;
-            await fetch(endpoint, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                id: entry.id,
-                name: entry.name,
-                level: entry.level,
-                timeMs: entry.timeMs,
-                ts: Date.now()
-              })
-            });
-          } else if (cfg.apiUrl) {
-            await fetch(cfg.apiUrl, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(entry)
-            });
+          const fsBridge = window.__glitchFirestore;
+          if (!fsBridge) return;
+          const ok = await withTimeout(
+            fsBridge.submitScore(entry, state.remoteDocCreated),
+            LB_TIMEOUT_MS
+          );
+          if (ok) {
+            state.remoteDocCreated = true;
           }
         } catch (_) {
-          // Local board already preserved if offline
+          // Local cache already updated; ignore offline/blocked/timeout errors
         }
       }
 
       async function fetchLeaderboard() {
-        const cfg = getLeaderboardConfig();
-        const remoteConfigured = hasRemoteBackend(cfg);
-
-        if (!remoteConfigured) {
-          return { mode: "local", entries: readLocalBoard() };
-        }
-
         try {
-          if (cfg.supabaseUrl && cfg.supabaseKey) {
-            const table = cfg.supabaseTable || "leaderboard";
-            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/${encodeURIComponent(table)}?select=name,level,time_ms&order=level.desc,time_ms.asc&limit=${LB_MAX_ENTRIES}`;
-            const res = await fetch(endpoint, {
-              headers: {
-                "apikey": cfg.supabaseKey,
-                "Authorization": `Bearer ${cfg.supabaseKey}`
-              }
-            });
-            if (res.ok) {
-              return { mode: "live", entries: normalizeEntries(await res.json()) };
-            }
-          } else if (cfg.firebaseUrl) {
-            const base = cfg.firebaseUrl.replace(/\/$/, "");
-            let res = await fetch(`${base}/scores.json?orderBy=%22level%22&limitToLast=${LB_MAX_ENTRIES}`);
-            if (!res.ok) {
-              // Fallback if .indexOn: ["level"] rule is not configured yet
-              res = await fetch(`${base}/scores.json`);
-            }
-            if (res.ok) {
-              const data = await res.json();
-              const list = data && typeof data === "object" ? Object.values(data) : [];
-              return { mode: "live", entries: normalizeEntries(list) };
-            }
-          } else if (cfg.apiUrl) {
-            const res = await fetch(cfg.apiUrl);
-            if (res.ok) {
-              const data = await res.json();
-              const list = Array.isArray(data) ? data : (data && data.entries) || [];
-              return { mode: "live", entries: normalizeEntries(list) };
+          const fsBridge = window.__glitchFirestore;
+          if (fsBridge) {
+            const rows = await withTimeout(fsBridge.fetchTop10(), LB_TIMEOUT_MS);
+            if (Array.isArray(rows)) {
+              return { mode: "live", entries: normalizeEntries(rows) };
             }
           }
-        } catch (_) {}
+        } catch (_) {
+          // Graceful fallback to local cache when offline, blocked, or timed out
+        }
 
         return { mode: "offline", entries: readLocalBoard() };
       }
@@ -2128,11 +2166,8 @@
         if (mode === "live") {
           lbStatus.textContent = `LIVE GLOBAL • TOP ${LB_MAX_ENTRIES}`;
           lbStatus.classList.add("live");
-        } else if (mode === "offline") {
-          lbStatus.textContent = "OFFLINE CACHE • SHOWING SAVED RUNS";
-          lbStatus.classList.remove("live");
         } else {
-          lbStatus.textContent = `LOCAL TOP ${LB_MAX_ENTRIES} • CONNECT DB FOR GLOBAL`;
+          lbStatus.textContent = `OFFLINE / BLOCKED • LOCAL TOP ${LB_MAX_ENTRIES}`;
           lbStatus.classList.remove("live");
         }
 
@@ -2221,7 +2256,7 @@
           handleEndScoreSubmit(false);
         }
         leaderboardModal.classList.add("active");
-        lbStatus.textContent = "SYNCING TOP 999...";
+        lbStatus.textContent = "SYNCING TOP 10...";
         lbStatus.classList.remove("live");
         lbList.innerHTML = '<div class="lb-empty">Fetching leaderboard...</div>';
         await pendingSubmit.catch(() => {});
