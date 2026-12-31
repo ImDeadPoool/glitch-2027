@@ -1684,6 +1684,24 @@
     </div>
   </div>
 
+  <!-- CROSS-BROWSER / IN-APP BROWSER SHARE SHEET FALLBACK -->
+  <div class="modal-overlay" id="share-fallback-modal" role="dialog" aria-modal="true" aria-labelledby="share-fb-title">
+    <div class="engraved-modal-card">
+      <span class="claim-badge">✦ SHARE STORY & LINK</span>
+      <h2 class="modal-title" id="share-fb-title">POST TO YOUR STORY</h2>
+      <p class="claim-hint" id="share-fb-hint">Save or long-press the card below to post to Instagram Story, and paste the copied link sticker.</p>
+      <div class="engraved-preview-wrap">
+        <img id="share-fallback-img" class="engraved-preview-img" alt="Shareable Story Card">
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-fb-save">SAVE IMAGE + COPY LINK</button>
+      <div class="end-actions-row">
+        <button type="button" class="btn btn-cyan" id="btn-fb-copy">COPY LINK</button>
+        <button type="button" class="btn btn-outline" id="btn-fb-wa">WHATSAPP</button>
+      </div>
+      <button type="button" class="btn btn-ghost" id="btn-fb-close">CLOSE</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status"></div>
 
   <script type="module">
@@ -1934,6 +1952,13 @@
       const btnEngravedShare = document.getElementById("btn-engraved-share");
       const btnEngravedVideo = document.getElementById("btn-engraved-video");
       const btnEngravedClose = document.getElementById("btn-engraved-close");
+      const shareFallbackModal = document.getElementById("share-fallback-modal");
+      const shareFbHint = document.getElementById("share-fb-hint");
+      const shareFallbackImg = document.getElementById("share-fallback-img");
+      const btnFbSave = document.getElementById("btn-fb-save");
+      const btnFbCopy = document.getElementById("btn-fb-copy");
+      const btnFbWa = document.getElementById("btn-fb-wa");
+      const btnFbClose = document.getElementById("btn-fb-close");
       const leaderboardModal = document.getElementById("leaderboard-modal");
       const lbStatus = document.getElementById("lb-status");
       const lbMyRank = document.getElementById("lb-my-rank");
@@ -2514,6 +2539,7 @@
         leaderboardModal.classList.remove("active");
         championClaimModal.classList.remove("active");
         engravedCardModal.classList.remove("active");
+        shareFallbackModal.classList.remove("active");
         stopCardAnimation();
         btnViewEngraved.style.display = "none";
         setScreen("game");
@@ -2542,6 +2568,7 @@
           if (clean) localStorage.setItem("glitch2027_name", clean);
           else localStorage.removeItem("glitch2027_name");
         } catch (_) {}
+        if (state.phase === "end") prewarmStoryCard();
         return clean;
       }
 
@@ -2600,6 +2627,7 @@
 
         setScreen("end");
         startCardAnimation(endStoryCanvas, drawStoryCardFrame, getStoryCardInfo);
+        prewarmStoryCard();
 
         // Check if this run reached #1 on the leaderboard
         const top1 = await fetchCurrentTop1();
@@ -2631,6 +2659,7 @@
         }
       }
 
+      let prewarmTimer = 0;
       endNameInput.addEventListener("input", () => {
         const typed = endNameInput.value.trim().slice(0, 12);
         if (state.scoreSubmitted && typed !== state.playerName) {
@@ -2640,6 +2669,8 @@
         } else {
           updateSubmitButtonUI("SUBMIT", false);
         }
+        clearTimeout(prewarmTimer);
+        prewarmTimer = setTimeout(prewarmStoryCard, 120);
       });
 
       function handleEndScoreSubmit(showFeedback) {
@@ -2876,7 +2907,9 @@
       });
       window.addEventListener("keydown", (e) => {
         if (e.key !== "Escape") return;
-        if (leaderboardModal.classList.contains("active")) {
+        if (shareFallbackModal.classList.contains("active")) {
+          shareFallbackModal.classList.remove("active");
+        } else if (leaderboardModal.classList.contains("active")) {
           leaderboardModal.classList.remove("active");
         } else if (engravedCardModal.classList.contains("active")) {
           engravedCardModal.classList.remove("active");
@@ -2981,15 +3014,100 @@
         setTimeout(() => URL.revokeObjectURL(objUrl), 2500);
       }
 
+      let cachedStoryCard = null;
+
+      function getStoryCardCacheKey() {
+        const info = getStoryCardInfo();
+        return `${info.name}|${info.level}|${info.timeMs}`;
+      }
+
       async function createStoryCardFile() {
-        const blob = await generateStoryCard();
+        const key = getStoryCardCacheKey();
+        if (cachedStoryCard && cachedStoryCard.key === key) {
+          return cachedStoryCard;
+        }
+        const info = getStoryCardInfo();
+        const canvas = document.createElement("canvas");
+        canvas.width = 1080;
+        canvas.height = 1920;
+        const ctx = canvas.getContext("2d");
+        drawStoryCardFrame(ctx, 1080, 1920, 0.72, info);
+        const dataUrl = canvas.toDataURL("image/png");
+        const blob = await new Promise((resolve) => canvas.toBlob((b) => resolve(b), "image/png"));
         if (!blob) return null;
         const fileName = `midnight-2027-lvl${state.level}.png`;
         const file = new File([blob], fileName, { type: "image/png" });
-        return { blob, file, fileName };
+        cachedStoryCard = { key, blob, file, fileName, dataUrl };
+        return cachedStoryCard;
       }
 
-      async function shareWithPayloads(payloads, fallbackCard, fallbackUrl, openWhatsAppFallback) {
+      function prewarmStoryCard() {
+        createStoryCardFile().catch(() => {});
+      }
+
+      let activeFallbackCard = null;
+      let activeFallbackUrl = SITE_URL;
+
+      function isInAppBrowser() {
+        return /Instagram|FBAN|FBAV|FB_IAB|FB4A|Line|MicroMessenger|Snapchat|Bytedance|Musical_ly/i.test(navigator.userAgent || "");
+      }
+
+      function openShareFallback(card, url) {
+        activeFallbackCard = card;
+        activeFallbackUrl = url || SITE_URL;
+
+        if (isInAppBrowser()) {
+          shareFbHint.textContent = "Opened inside an in-app browser (Instagram/Facebook). Tap Save or long-press the card to post to your Story, or open this page in Chrome/Safari for 1-tap sharing.";
+        } else {
+          shareFbHint.textContent = "Save or long-press the card below to post on Instagram Story, paste the link sticker, or open WhatsApp:";
+        }
+
+        if (card) {
+          if (card.dataUrl) {
+            shareFallbackImg.src = card.dataUrl;
+          } else {
+            const reader = new FileReader();
+            reader.onload = () => { shareFallbackImg.src = String(reader.result || ""); };
+            reader.readAsDataURL(card.blob);
+          }
+          shareFallbackImg.style.display = "block";
+        } else {
+          shareFallbackImg.style.display = "none";
+        }
+        shareFallbackModal.classList.add("active");
+      }
+
+      btnFbSave.addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(activeFallbackUrl).catch(() => {});
+        }
+        if (activeFallbackCard) {
+          downloadBlob(activeFallbackCard.blob, activeFallbackCard.fileName);
+        }
+        showToast("Saved! Long-press card if blocked, link copied!");
+      });
+
+      btnFbCopy.addEventListener("click", () => {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(activeFallbackUrl).catch(() => {});
+        }
+        showToast(`${SITE_HOST} copied!`);
+      });
+
+      btnFbWa.addEventListener("click", () => {
+        const waUrl = `https://wa.me/?text=${encodeURIComponent(activeFallbackUrl)}`;
+        window.open(waUrl, "_blank", "noopener,noreferrer");
+      });
+
+      btnFbClose.addEventListener("click", () => {
+        shareFallbackModal.classList.remove("active");
+      });
+
+      shareFallbackModal.addEventListener("click", (e) => {
+        if (e.target === shareFallbackModal) shareFallbackModal.classList.remove("active");
+      });
+
+      async function shareWithPayloads(payloads, fallbackCard, fallbackUrl) {
         if (navigator.clipboard && navigator.clipboard.writeText && fallbackUrl) {
           navigator.clipboard.writeText(fallbackUrl).catch(() => {});
         }
@@ -2999,12 +3117,7 @@
             if (!canSend) continue;
             try {
               await navigator.share(payload);
-              if (!payload.files && fallbackCard) {
-                downloadBlob(fallbackCard.blob, fallbackCard.fileName);
-                showToast("Link shared & card saved!");
-              } else {
-                showToast("Shared! Link copied for story sticker.");
-              }
+              showToast("Shared! Link copied for story sticker.");
               return true;
             } catch (err) {
               if (err && err.name === "AbortError") return true;
@@ -3012,39 +3125,25 @@
           }
         }
 
-        if (fallbackCard) {
-          downloadBlob(fallbackCard.blob, fallbackCard.fileName);
-        }
-        showToast(fallbackCard ? "Card saved & link copied!" : "Link copied!");
-        if (openWhatsAppFallback && fallbackUrl) {
-          const waUrl = `https://wa.me/?text=${encodeURIComponent(fallbackUrl)}`;
-          window.open(waUrl, "_blank", "noopener,noreferrer");
-        }
+        openShareFallback(fallbackCard, fallbackUrl);
         return false;
       }
 
       btnShare.addEventListener("click", async () => {
         btnShare.disabled = true;
         try {
-          const card = await createStoryCardFile();
+          const card = (cachedStoryCard && cachedStoryCard.key === getStoryCardCacheKey())
+            ? cachedStoryCard
+            : await createStoryCardFile();
+
           const payloads = [];
           if (card) {
-            payloads.push({
-              url: SITE_URL,
-              text: SITE_URL,
-              files: [card.file]
-            });
-            payloads.push({
-              text: SITE_URL,
-              files: [card.file]
-            });
+            payloads.push({ url: SITE_URL, text: SITE_URL, files: [card.file] });
+            payloads.push({ text: SITE_URL, files: [card.file] });
+            payloads.push({ files: [card.file] });
           }
-          payloads.push({
-            text: SITE_URL,
-            url: SITE_URL
-          });
 
-          await shareWithPayloads(payloads, card, SITE_URL, true);
+          await shareWithPayloads(payloads, card, SITE_URL);
         } finally {
           btnShare.disabled = false;
         }
@@ -3914,9 +4013,10 @@
         const file = new File([activeEngravedBlob], activeEngravedFilename, { type: "image/png" });
         const payloads = [
           { url: SITE_URL, text: SITE_URL, files: [file] },
-          { text: SITE_URL, files: [file] }
+          { text: SITE_URL, files: [file] },
+          { files: [file] }
         ];
-        await shareWithPayloads(payloads, { blob: activeEngravedBlob, file, fileName: activeEngravedFilename }, SITE_URL, false);
+        await shareWithPayloads(payloads, { blob: activeEngravedBlob, file, fileName: activeEngravedFilename }, SITE_URL);
       });
 
       btnEngravedVideo.addEventListener("click", () => {
@@ -4009,11 +4109,12 @@
           const file = new File([finalWinnerBlob], "midnight-2027-official-winner.png", { type: "image/png" });
           const payloads = [
             { url: SITE_URL, text: SITE_URL, files: [file] },
-            { text: SITE_URL, files: [file] }
+            { text: SITE_URL, files: [file] },
+            { files: [file] }
           ];
-          await shareWithPayloads(payloads, { blob: finalWinnerBlob, file, fileName: "midnight-2027-official-winner.png" }, SITE_URL, false);
+          await shareWithPayloads(payloads, { blob: finalWinnerBlob, file, fileName: "midnight-2027-official-winner.png" }, SITE_URL);
         } else {
-          await shareWithPayloads([{ text: SITE_URL, url: SITE_URL }], null, SITE_URL, false);
+          await shareWithPayloads([{ text: SITE_URL, url: SITE_URL }], null, SITE_URL);
         }
       });
 
