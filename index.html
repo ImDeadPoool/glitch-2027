@@ -1879,12 +1879,12 @@
       }
 
       function getRankTitle(level) {
-        if (level <= 2) return "Stuck in 2026";
-        if (level <= 4) return "Clock Watcher";
-        if (level <= 6) return "Year Spotter";
-        if (level <= 9) return "Midnight Sniper";
-        if (level <= 12) return "New Year Legend";
-        return "Prime Time Traveler";
+        if (level <= 2) return "2027 Warmup";
+        if (level <= 4) return "Midnight Challenger";
+        if (level <= 6) return "New Year Spark";
+        if (level <= 9) return "Midnight Ace";
+        if (level <= 12) return "Golden Hour Icon";
+        return "2027 Champion";
       }
 
       function randItem(arr) {
@@ -2610,150 +2610,278 @@
         canvas.width = W;
         canvas.height = H;
         const ctx = canvas.getContext("2d");
+        const monoFont = 'Consolas, Menlo, "Courier New", monospace';
+        const sansFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-        ctx.fillStyle = "#07070d";
+        // 1. Deep obsidian base + luxury midnight aurora gradients
+        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
+        bgGrad.addColorStop(0, "#05060b");
+        bgGrad.addColorStop(0.5, "#090b16");
+        bgGrad.addColorStop(1, "#06070d");
+        ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        const g1 = ctx.createRadialGradient(W * 0.5, 420, 40, W * 0.5, 420, 620);
-        g1.addColorStop(0, "rgba(0, 240, 255, 0.22)");
-        g1.addColorStop(1, "rgba(7, 7, 13, 0)");
-        ctx.fillStyle = g1;
+        const auraTop = ctx.createRadialGradient(W * 0.5, 280, 30, W * 0.5, 280, 680);
+        auraTop.addColorStop(0, "rgba(255, 212, 71, 0.22)");
+        auraTop.addColorStop(0.5, "rgba(0, 240, 255, 0.08)");
+        auraTop.addColorStop(1, "rgba(7, 7, 13, 0)");
+        ctx.fillStyle = auraTop;
         ctx.fillRect(0, 0, W, H);
 
-        const g2 = ctx.createRadialGradient(W * 0.5, 1460, 40, W * 0.5, 1460, 620);
-        g2.addColorStop(0, "rgba(255, 212, 71, 0.2)");
-        g2.addColorStop(1, "rgba(7, 7, 13, 0)");
-        ctx.fillStyle = g2;
+        const auraMid = ctx.createRadialGradient(W * 0.5, 860, 20, W * 0.5, 860, 560);
+        auraMid.addColorStop(0, "rgba(0, 240, 255, 0.16)");
+        auraMid.addColorStop(1, "rgba(7, 7, 13, 0)");
+        ctx.fillStyle = auraMid;
         ctx.fillRect(0, 0, W, H);
 
-        ctx.fillStyle = "rgba(0, 0, 0, 0.26)";
-        for (let y = 0; y < H; y += 8) {
-          ctx.fillRect(0, y, W, 3);
+        const auraBot = ctx.createRadialGradient(W * 0.5, 1620, 20, W * 0.5, 1620, 620);
+        auraBot.addColorStop(0, "rgba(255, 212, 71, 0.18)");
+        auraBot.addColorStop(1, "rgba(7, 7, 13, 0)");
+        ctx.fillStyle = auraBot;
+        ctx.fillRect(0, 0, W, H);
+
+        // 2. Subtle New Year firework starburst rays behind centerpiece
+        ctx.save();
+        ctx.translate(W / 2, 720);
+        for (let i = 0; i < 24; i++) {
+          ctx.rotate((Math.PI * 2) / 24);
+          const rayGrad = ctx.createLinearGradient(0, 60, 0, 520);
+          rayGrad.addColorStop(0, i % 2 === 0 ? "rgba(255, 212, 71, 0.14)" : "rgba(0, 240, 255, 0.10)");
+          rayGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.strokeStyle = rayGrad;
+          ctx.lineWidth = i % 2 === 0 ? 2.5 : 1.5;
+          ctx.beginPath();
+          ctx.moveTo(0, 80);
+          ctx.lineTo(0, 480 + (i % 3) * 60);
+          ctx.stroke();
+        }
+        ctx.restore();
+
+        // 3. Deterministic champagne gold & cyan stardust sparkles
+        let seed = 2027 + state.level * 37;
+        const nextRand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+        for (let i = 0; i < 65; i++) {
+          const sx = 80 + nextRand() * (W - 160);
+          const sy = 100 + nextRand() * (H - 200);
+          const r = 1.5 + nextRand() * 4.2;
+          const isGold = nextRand() > 0.42;
+          ctx.save();
+          ctx.globalAlpha = 0.18 + nextRand() * 0.55;
+          ctx.fillStyle = isGold ? "#ffd447" : "#00f0ff";
+          ctx.beginPath();
+          ctx.arc(sx, sy, r, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
 
+        // Subtle scanlines for theme consistency
+        ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
+        for (let y = 0; y < H; y += 8) {
+          ctx.fillRect(0, y, W, 2);
+        }
+
+        // 4. Double editorial frame + diamond star corners
         ctx.save();
-        ctx.strokeStyle = "#00f0ff";
-        ctx.lineWidth = 4;
-        ctx.shadowColor = "#00f0ff";
-        ctx.shadowBlur = 24;
-        drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 42);
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.52)";
+        ctx.lineWidth = 3;
+        drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 44);
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.28)";
+        ctx.lineWidth = 2;
+        drawRoundedRect(ctx, 74, 74, W - 148, H - 148, 32);
         ctx.stroke();
         ctx.restore();
 
-        ctx.save();
-        ctx.strokeStyle = "#ffd447";
-        ctx.lineWidth = 6;
-        ctx.shadowColor = "#ffd447";
-        ctx.shadowBlur = 18;
-        const m = 88;
-        const b = 70;
-        const corners = [
-          [m, m + b, m, m, m + b, m],
-          [W - m - b, m, W - m, m, W - m, m + b],
-          [m, H - m - b, m, H - m, m + b, H - m],
-          [W - m - b, H - m, W - m, H - m, W - m, H - m - b]
+        // Corner diamond stars
+        const cornerPts = [
+          [74, 74],
+          [W - 74, 74],
+          [74, H - 74],
+          [W - 74, H - 74]
         ];
-        corners.forEach(([x1, y1, x2, y2, x3, y3]) => {
-          ctx.beginPath();
-          ctx.moveTo(x1, y1);
-          ctx.lineTo(x2, y2);
-          ctx.lineTo(x3, y3);
-          ctx.stroke();
-        });
-        ctx.restore();
-
+        ctx.fillStyle = "#ffd447";
+        ctx.font = `700 32px ${sansFont}`;
         ctx.textAlign = "center";
-        ctx.fillStyle = "#00f0ff";
-        ctx.font = '700 32px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText("NEW YEAR CHALLENGE // VERIFIED", W / 2, 220);
+        ctx.textBaseline = "middle";
+        cornerPts.forEach(([cx, cy]) => ctx.fillText("✦", cx, cy));
+        ctx.textBaseline = "alphabetic";
+
+        // 5. Header: New Year Eve 2027 & MIDNIGHT 2027
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#ffd447";
+        ctx.font = `700 28px ${monoFont}`;
+        ctx.fillText("N E W  Y E A R ' S  E V E   •   2 0 2 7", W / 2, 196);
 
         ctx.save();
-        ctx.font = '900 96px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillStyle = "#00f0ff";
-        ctx.fillText("MIDNIGHT 2027", W / 2 - 5, 345);
-        ctx.fillStyle = "#ffd447";
-        ctx.fillText("MIDNIGHT 2027", W / 2 + 5, 345);
+        ctx.font = `900 88px ${monoFont}`;
         ctx.fillStyle = "#f3f6ff";
-        ctx.fillText("MIDNIGHT 2027", W / 2, 345);
+        ctx.shadowColor = "rgba(0, 240, 255, 0.45)";
+        ctx.shadowBlur = 24;
+        ctx.fillText("MIDNIGHT 2027", W / 2, 305);
         ctx.restore();
 
-        // Player name
+        // Ornamental divider
+        const divGrad = ctx.createLinearGradient(180, 0, W - 180, 0);
+        divGrad.addColorStop(0, "rgba(0, 240, 255, 0)");
+        divGrad.addColorStop(0.5, "rgba(255, 212, 71, 0.85)");
+        divGrad.addColorStop(1, "rgba(0, 240, 255, 0)");
+        ctx.strokeStyle = divGrad;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(180, 355);
+        ctx.lineTo(W - 180, 355);
+        ctx.stroke();
+
+        // 6. HIGHLIGHTED PLAYER NAME SPOTLIGHT CARD
         const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
         const playerLabel = (activeName || "CHALLENGER").toUpperCase();
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = '700 36px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText(`AGENT: ${playerLabel}`, W / 2, 435);
+        const nameCardX = 110;
+        const nameCardY = 415;
+        const nameCardW = W - 220;
+        const nameCardH = 335;
 
+        const nameCardGrad = ctx.createLinearGradient(nameCardX, nameCardY, nameCardX + nameCardW, nameCardY + nameCardH);
+        nameCardGrad.addColorStop(0, "rgba(255, 212, 71, 0.14)");
+        nameCardGrad.addColorStop(0.5, "rgba(18, 22, 41, 0.92)");
+        nameCardGrad.addColorStop(1, "rgba(0, 240, 255, 0.14)");
+
+        ctx.save();
+        drawRoundedRect(ctx, nameCardX, nameCardY, nameCardW, nameCardH, 36);
+        ctx.fillStyle = nameCardGrad;
+        ctx.fill();
+        ctx.shadowColor = "rgba(255, 212, 71, 0.28)";
+        ctx.shadowBlur = 28;
+        ctx.strokeStyle = "#ffd447";
+        ctx.lineWidth = 3.5;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = `700 26px ${monoFont}`;
+        ctx.fillText("✦  NEW YEAR RUN BY  ✦", W / 2, nameCardY + 68);
+
+        // Auto-fit huge highlighted player name
+        let nameFontSize = 92;
+        if (playerLabel.length > 9) nameFontSize = 72;
+        else if (playerLabel.length > 6) nameFontSize = 82;
+
+        ctx.save();
+        ctx.font = `900 ${nameFontSize}px ${sansFont}`;
+        ctx.fillStyle = "#ffd447";
+        ctx.shadowColor = "rgba(255, 212, 71, 0.55)";
+        ctx.shadowBlur = 26;
+        ctx.fillText(playerLabel, W / 2, nameCardY + 178, nameCardW - 64);
+        ctx.restore();
+
+        // Rank badge pill inside spotlight card
         const rank = getRankTitle(state.level).toUpperCase();
-        const pillW = 720;
-        const pillH = 96;
+        const pillW = 580;
+        const pillH = 70;
         const pillX = (W - pillW) / 2;
-        const pillY = 510;
-        const grad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
-        grad.addColorStop(0, "#ffd447");
-        grad.addColorStop(1, "#00f0ff");
-        ctx.fillStyle = grad;
-        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 48);
+        const pillY = nameCardY + 225;
+        const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
+        pillGrad.addColorStop(0, "#ffd447");
+        pillGrad.addColorStop(1, "#00f0ff");
+        ctx.fillStyle = pillGrad;
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 35);
         ctx.fill();
 
         ctx.fillStyle = "#07070d";
-        ctx.font = '900 42px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText(rank, W / 2, pillY + 62);
+        ctx.font = `900 31px ${monoFont}`;
+        ctx.fillText(rank, W / 2, pillY + 46);
 
-        drawRoundedRect(ctx, 130, 690, W - 260, 380, 32);
-        ctx.fillStyle = "rgba(17, 20, 36, 0.9)";
+        // 7. Side-by-side luxury stat cards (Level + Time)
+        const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
+        const statY = 815;
+        const statH = 340;
+        const statGap = 32;
+        const statW = (W - 220 - statGap) / 2;
+        const leftX = 110;
+        const rightX = leftX + statW + statGap;
+
+        // Left: Level
+        drawRoundedRect(ctx, leftX, statY, statW, statH, 32);
+        ctx.fillStyle = "rgba(14, 17, 32, 0.9)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(0, 240, 255, 0.35)";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.4)";
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
         ctx.fillStyle = "#8a94b8";
-        ctx.font = '700 34px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText("LEVEL REACHED", W / 2, 780);
+        ctx.font = `700 26px ${monoFont}`;
+        ctx.fillText("LEVEL REACHED", leftX + statW / 2, statY + 72);
 
         ctx.save();
         ctx.fillStyle = "#ffd447";
-        ctx.shadowColor = "rgba(255, 212, 71, 0.5)";
-        ctx.shadowBlur = 32;
-        ctx.font = '900 210px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText(String(state.level).padStart(2, "0"), W / 2, 995);
+        ctx.shadowColor = "rgba(255, 212, 71, 0.45)";
+        ctx.shadowBlur = 24;
+        ctx.font = `900 156px ${monoFont}`;
+        ctx.fillText(String(state.level).padStart(2, "0"), leftX + statW / 2, statY + 252);
         ctx.restore();
 
-        const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
-        drawRoundedRect(ctx, 130, 1120, W - 260, 240, 32);
-        ctx.fillStyle = "rgba(17, 20, 36, 0.9)";
+        // Right: Time
+        drawRoundedRect(ctx, rightX, statY, statW, statH, 32);
+        ctx.fillStyle = "rgba(14, 17, 32, 0.9)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.35)";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.4)";
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
         ctx.fillStyle = "#8a94b8";
-        ctx.font = '700 32px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText("TOTAL TIME SURVIVED", W / 2, 1198);
+        ctx.font = `700 26px ${monoFont}`;
+        ctx.fillText("TIME CLOCKED", rightX + statW / 2, statY + 72);
 
+        ctx.save();
         ctx.fillStyle = "#00f0ff";
-        ctx.font = '900 104px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText(`${totalSec}s`, W / 2, 1312);
+        ctx.shadowColor = "rgba(0, 240, 255, 0.45)";
+        ctx.shadowBlur = 24;
+        ctx.font = `900 84px ${monoFont}`;
+        ctx.fillText(`${totalSec}s`, rightX + statW / 2, statY + 232);
+        ctx.restore();
 
-        drawRoundedRect(ctx, 130, 1430, W - 260, 92, 20);
-        ctx.fillStyle = "rgba(255, 212, 71, 0.1)";
+        // 8. New Year Celebration Banner + Fact Pill
+        drawRoundedRect(ctx, 110, 1220, W - 220, 165, 28);
+        ctx.fillStyle = "rgba(255, 212, 71, 0.07)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.45)";
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.28)";
         ctx.lineWidth = 2;
         ctx.stroke();
 
-        ctx.fillStyle = "#ffd447";
-        ctx.font = '700 29px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText("2027 is a prime number • Starts Friday", W / 2, 1486);
-
         ctx.fillStyle = "#f3f6ff";
-        ctx.font = '800 44px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText("CAN YOU BEAT THIS SCORE?", W / 2, 1660);
+        ctx.font = `800 36px ${sansFont}`;
+        ctx.fillText("READY FOR 2027", W / 2, 1286);
 
-        const host = SITE_HOST;
+        ctx.fillStyle = "#ffd447";
+        ctx.font = `700 26px ${monoFont}`;
+        ctx.fillText("2027 IS PRIME  •  STARTS FRIDAY", W / 2, 1345);
+
+        // 9. Story CTA + Site Link Pill
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `700 28px ${monoFont}`;
+        ctx.fillText("THINK YOU CAN BEAT MY SCORE?", W / 2, 1525);
+
+        const ctaW = 660;
+        const ctaH = 98;
+        const ctaX = (W - ctaW) / 2;
+        const ctaY = 1575;
+        drawRoundedRect(ctx, ctaX, ctaY, ctaW, ctaH, 49);
+        ctx.fillStyle = "rgba(0, 240, 255, 0.12)";
+        ctx.fill();
+        ctx.strokeStyle = "#00f0ff";
+        ctx.lineWidth = 3;
+        ctx.stroke();
+
         ctx.fillStyle = "#00f0ff";
-        ctx.font = '700 34px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText(host, W / 2, 1755);
+        ctx.font = `900 38px ${monoFont}`;
+        ctx.fillText(SITE_HOST, W / 2, ctaY + 62);
+
+        ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText("PLAY BEFORE 11:59 PM TONIGHT", W / 2, 1745);
 
         return new Promise((resolve) => {
           canvas.toBlob((blob) => resolve(blob), "image/png");
