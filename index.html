@@ -226,8 +226,8 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: clamp(10px, 2.2dvh, 18px);
-      padding: clamp(16px, 2.8dvh, 24px) 18px;
+      gap: clamp(8px, 1.7dvh, 14px);
+      padding: clamp(13px, 2.2dvh, 22px) 16px;
       border-radius: 20px;
       background: linear-gradient(165deg, rgba(17, 20, 36, 0.92), rgba(9, 10, 18, 0.96));
       border: 1px solid rgba(0, 240, 255, 0.24);
@@ -329,12 +329,6 @@
     .event-notice.closed strong,
     .event-notice.closed .event-clock {
       color: var(--danger);
-    }
-      margin: 0;
-      color: var(--muted);
-      font-size: clamp(0.86rem, 3.4vw, 0.96rem);
-      line-height: 1.4;
-      max-width: 310px;
     }
 
     .input-group {
@@ -1162,15 +1156,73 @@
     .engraved-modal-card {
       width: 100%;
       max-width: 390px;
-      padding: 20px 18px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      padding: 18px 16px;
       border-radius: 20px;
       background: linear-gradient(165deg, #16182c, #080911);
       border: 1.5px solid rgba(255, 212, 71, 0.72);
       box-shadow: 0 0 42px rgba(255, 212, 71, 0.25);
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
       text-align: center;
+    }
+
+    .engraved-preview-img {
+      max-width: 100%;
+      max-height: 36dvh;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 212, 71, 0.55);
+      box-shadow: 0 0 28px rgba(255, 212, 71, 0.2);
+      object-fit: contain;
+    }
+
+    .proof-tip-box {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      text-align: left;
+      font-size: 0.76rem;
+      line-height: 1.42;
+      color: var(--text);
+      transition: border-color 0.2s, box-shadow 0.2s, background-color 0.2s;
+    }
+
+    .proof-tip-box.highlight {
+      background: rgba(255, 212, 71, 0.14);
+      border-color: var(--gold);
+      box-shadow: 0 0 18px rgba(255, 212, 71, 0.28);
+    }
+
+    .proof-tip-title {
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    .proof-tip-box ol {
+      margin: 0;
+      padding-left: 16px;
+      color: #d7def7;
+    }
+
+    .proof-tip-box li + li {
+      margin-top: 3px;
+    }
+
+    .proof-tip-box strong {
+      color: var(--cyan);
     }
 
     .claim-badge {
@@ -1382,7 +1434,18 @@
         </div>
 
         <button type="button" class="btn btn-primary" id="btn-play">PLAY</button>
-        <button type="button" class="btn btn-gold-outline" id="btn-start-lb" style="display:none;">VIEW FINAL TOP 1000</button>
+        <button type="button" class="btn btn-gold-outline" id="btn-start-lb">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+          <span>TOP 1000 LEADERBOARD</span>
+          <span class="lb-live-tag">LIVE</span>
+        </button>
 
         <div class="rules-strip">
           <span>CLOCK: <strong>20.000s</strong></span>
@@ -1590,6 +1653,14 @@
         <img id="engraved-preview-img" class="engraved-preview-img" alt="Engraved First Place Card">
       </div>
       <button type="button" class="btn btn-primary" id="btn-engraved-download">DOWNLOAD ENGRAVED CARD</button>
+      <div class="proof-tip-box" id="proof-tip-box">
+        <div class="proof-tip-title">★ How to prove it's you at 12:00 AM</div>
+        <ol>
+          <li>Post your normal <strong>9:16 Card</strong> publicly right now.</li>
+          <li>Post this <strong>Engraved Card</strong> right after, but keep it <strong>PRIVATE (Only Me)</strong>.</li>
+          <li>When the winner is published at <strong>12:00 AM</strong>, switch that post from Private to <strong>PUBLIC</strong> — your earlier timestamp proves it's you!</li>
+        </ol>
+      </div>
       <button type="button" class="btn btn-cyan" id="btn-engraved-share">SHARE CARD</button>
       <button type="button" class="btn btn-ghost" id="btn-engraved-close">DONE</button>
     </div>
@@ -1838,6 +1909,7 @@
       const engravedBadge = document.getElementById("engraved-badge");
       const engravedTitle = document.getElementById("engraved-title");
       const engravedPreviewImg = document.getElementById("engraved-preview-img");
+      const proofTipBox = document.getElementById("proof-tip-box");
       const btnEngravedDownload = document.getElementById("btn-engraved-download");
       const btnEngravedShare = document.getElementById("btn-engraved-share");
       const btnEngravedClose = document.getElementById("btn-engraved-close");
@@ -2976,275 +3048,185 @@
         const monoFont = 'Consolas, Menlo, "Courier New", monospace';
         const sansFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-        // 1. Deep obsidian base + luxury midnight aurora gradients
-        const bgGrad = ctx.createLinearGradient(0, 0, 0, H);
-        bgGrad.addColorStop(0, "#05060b");
-        bgGrad.addColorStop(0.5, "#090b16");
+        // 1. Sleek velvety midnight gradient
+        const bgGrad = ctx.createLinearGradient(0, 0, W * 0.3, H);
+        bgGrad.addColorStop(0, "#070811");
+        bgGrad.addColorStop(0.48, "#0d1122");
         bgGrad.addColorStop(1, "#06070d");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, W, H);
 
-        const auraTop = ctx.createRadialGradient(W * 0.5, 280, 30, W * 0.5, 280, 680);
-        auraTop.addColorStop(0, "rgba(255, 212, 71, 0.22)");
-        auraTop.addColorStop(0.5, "rgba(0, 240, 255, 0.08)");
-        auraTop.addColorStop(1, "rgba(7, 7, 13, 0)");
-        ctx.fillStyle = auraTop;
+        // Soft champagne & cyan ambient glow
+        const topGlow = ctx.createRadialGradient(W * 0.5, 480, 40, W * 0.5, 480, 620);
+        topGlow.addColorStop(0, "rgba(255, 212, 71, 0.17)");
+        topGlow.addColorStop(0.55, "rgba(0, 240, 255, 0.06)");
+        topGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = topGlow;
         ctx.fillRect(0, 0, W, H);
 
-        const auraMid = ctx.createRadialGradient(W * 0.5, 860, 20, W * 0.5, 860, 560);
-        auraMid.addColorStop(0, "rgba(0, 240, 255, 0.16)");
-        auraMid.addColorStop(1, "rgba(7, 7, 13, 0)");
-        ctx.fillStyle = auraMid;
+        const botGlow = ctx.createRadialGradient(W * 0.5, 1520, 20, W * 0.5, 1520, 560);
+        botGlow.addColorStop(0, "rgba(0, 240, 255, 0.12)");
+        botGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = botGlow;
         ctx.fillRect(0, 0, W, H);
 
-        const auraBot = ctx.createRadialGradient(W * 0.5, 1620, 20, W * 0.5, 1620, 620);
-        auraBot.addColorStop(0, "rgba(255, 212, 71, 0.18)");
-        auraBot.addColorStop(1, "rgba(7, 7, 13, 0)");
-        ctx.fillStyle = auraBot;
-        ctx.fillRect(0, 0, W, H);
-
-        // 2. Subtle New Year firework starburst rays behind centerpiece
+        // 2. Minimalist New Year firework burst + floating bokeh sparkles
         ctx.save();
-        ctx.translate(W / 2, 720);
-        for (let i = 0; i < 24; i++) {
-          ctx.rotate((Math.PI * 2) / 24);
-          const rayGrad = ctx.createLinearGradient(0, 60, 0, 520);
-          rayGrad.addColorStop(0, i % 2 === 0 ? "rgba(255, 212, 71, 0.14)" : "rgba(0, 240, 255, 0.10)");
-          rayGrad.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.translate(W * 0.5, 480);
+        for (let i = 0; i < 16; i++) {
+          ctx.rotate((Math.PI * 2) / 16);
+          const rayGrad = ctx.createLinearGradient(0, 110, 0, 390);
+          rayGrad.addColorStop(0, "rgba(255, 212, 71, 0.16)");
+          rayGrad.addColorStop(1, "rgba(255, 212, 71, 0)");
           ctx.strokeStyle = rayGrad;
-          ctx.lineWidth = i % 2 === 0 ? 2.5 : 1.5;
+          ctx.lineWidth = 2;
           ctx.beginPath();
-          ctx.moveTo(0, 80);
-          ctx.lineTo(0, 480 + (i % 3) * 60);
+          ctx.moveTo(0, 110);
+          ctx.lineTo(0, 340 + (i % 2) * 55);
           ctx.stroke();
         }
         ctx.restore();
 
-        // 3. Deterministic champagne gold & cyan stardust sparkles
-        let seed = 2027 + state.level * 37;
+        let seed = 2027 + state.level * 19;
         const nextRand = () => {
           seed = (seed * 1664525 + 1013904223) % 4294967296;
           return seed / 4294967296;
         };
-        for (let i = 0; i < 65; i++) {
-          const sx = 80 + nextRand() * (W - 160);
-          const sy = 100 + nextRand() * (H - 200);
-          const r = 1.5 + nextRand() * 4.2;
-          const isGold = nextRand() > 0.42;
+        for (let i = 0; i < 42; i++) {
+          const sx = 90 + nextRand() * (W - 180);
+          const sy = 120 + nextRand() * (H - 240);
+          const r = 1.5 + nextRand() * 4.5;
           ctx.save();
-          ctx.globalAlpha = 0.18 + nextRand() * 0.55;
-          ctx.fillStyle = isGold ? "#ffd447" : "#00f0ff";
+          ctx.globalAlpha = 0.15 + nextRand() * 0.45;
+          ctx.fillStyle = nextRand() > 0.35 ? "#ffd447" : "#00f0ff";
           ctx.beginPath();
           ctx.arc(sx, sy, r, 0, Math.PI * 2);
           ctx.fill();
           ctx.restore();
         }
 
-        // Subtle scanlines for theme consistency
-        ctx.fillStyle = "rgba(0, 0, 0, 0.16)";
-        for (let y = 0; y < H; y += 8) {
-          ctx.fillRect(0, y, W, 2);
-        }
-
-        // 4. Double editorial frame + diamond star corners
+        // Single clean hairline frame
         ctx.save();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.52)";
-        ctx.lineWidth = 3;
-        drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 44);
-        ctx.stroke();
-
-        ctx.strokeStyle = "rgba(0, 240, 255, 0.28)";
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.32)";
         ctx.lineWidth = 2;
-        drawRoundedRect(ctx, 74, 74, W - 148, H - 148, 32);
+        drawRoundedRect(ctx, 56, 56, W - 112, H - 112, 46);
         ctx.stroke();
         ctx.restore();
 
-        // Corner diamond stars
-        const cornerPts = [
-          [74, 74],
-          [W - 74, 74],
-          [74, H - 74],
-          [W - 74, H - 74]
-        ];
-        ctx.fillStyle = "#ffd447";
-        ctx.font = `700 32px ${sansFont}`;
         ctx.textAlign = "center";
-        ctx.textBaseline = "middle";
-        cornerPts.forEach(([cx, cy]) => ctx.fillText("✦", cx, cy));
-        ctx.textBaseline = "alphabetic";
 
-        // 5. Header: New Year Eve 2027 & MIDNIGHT 2027
-        ctx.textAlign = "center";
+        // 3. Clean Editorial New Year Header
         ctx.fillStyle = "#ffd447";
         ctx.font = `700 28px ${monoFont}`;
-        ctx.fillText("N E W  Y E A R ' S  E V E   •   2 0 2 7", W / 2, 196);
+        ctx.fillText("✦   HAPPY NEW YEAR 2027   ✦", W / 2, 195);
 
-        ctx.save();
-        ctx.font = `900 88px ${monoFont}`;
-        ctx.fillStyle = "#f3f6ff";
-        ctx.shadowColor = "rgba(0, 240, 255, 0.45)";
-        ctx.shadowBlur = 24;
-        ctx.fillText("MIDNIGHT 2027", W / 2, 305);
-        ctx.restore();
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `600 28px ${sansFont}`;
+        ctx.fillText("MIDNIGHT 2027 CHALLENGE", W / 2, 250);
 
-        // Ornamental divider
-        const divGrad = ctx.createLinearGradient(180, 0, W - 180, 0);
-        divGrad.addColorStop(0, "rgba(0, 240, 255, 0)");
-        divGrad.addColorStop(0.5, "rgba(255, 212, 71, 0.85)");
-        divGrad.addColorStop(1, "rgba(0, 240, 255, 0)");
-        ctx.strokeStyle = divGrad;
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(180, 355);
-        ctx.lineTo(W - 180, 355);
-        ctx.stroke();
-
-        // 6. HIGHLIGHTED PLAYER NAME SPOTLIGHT CARD
+        // 4. Clean Highlighted Player Name (Hero Spotlight)
         const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
         const playerLabel = (activeName || "CHALLENGER").toUpperCase();
-        const nameCardX = 110;
-        const nameCardY = 415;
-        const nameCardW = W - 220;
-        const nameCardH = 335;
 
-        const nameCardGrad = ctx.createLinearGradient(nameCardX, nameCardY, nameCardX + nameCardW, nameCardY + nameCardH);
-        nameCardGrad.addColorStop(0, "rgba(255, 212, 71, 0.14)");
-        nameCardGrad.addColorStop(0.5, "rgba(18, 22, 41, 0.92)");
-        nameCardGrad.addColorStop(1, "rgba(0, 240, 255, 0.14)");
-
-        ctx.save();
-        drawRoundedRect(ctx, nameCardX, nameCardY, nameCardW, nameCardH, 36);
-        ctx.fillStyle = nameCardGrad;
-        ctx.fill();
-        ctx.shadowColor = "rgba(255, 212, 71, 0.28)";
-        ctx.shadowBlur = 28;
-        ctx.strokeStyle = "#ffd447";
-        ctx.lineWidth = 3.5;
-        ctx.stroke();
-        ctx.restore();
-
-        ctx.fillStyle = "#00f0ff";
-        ctx.font = `700 26px ${monoFont}`;
-        ctx.fillText("✦  NEW YEAR RUN BY  ✦", W / 2, nameCardY + 68);
-
-        // Auto-fit huge highlighted player name
-        let nameFontSize = 92;
-        if (playerLabel.length > 9) nameFontSize = 72;
-        else if (playerLabel.length > 6) nameFontSize = 82;
+        let nameFontSize = 108;
+        if (playerLabel.length > 9) nameFontSize = 80;
+        else if (playerLabel.length > 6) nameFontSize = 92;
 
         ctx.save();
         ctx.font = `900 ${nameFontSize}px ${sansFont}`;
-        ctx.fillStyle = "#ffd447";
-        ctx.shadowColor = "rgba(255, 212, 71, 0.55)";
-        ctx.shadowBlur = 26;
-        ctx.fillText(playerLabel, W / 2, nameCardY + 178, nameCardW - 64);
+        ctx.fillStyle = "#ffffff";
+        ctx.shadowColor = "rgba(255, 212, 71, 0.42)";
+        ctx.shadowBlur = 34;
+        ctx.fillText(playerLabel, W / 2, 505, W - 180);
         ctx.restore();
 
-        // Rank badge pill inside spotlight card
+        // Sleek Rank Pill under Name
         const rank = getRankTitle(state.level).toUpperCase();
-        const pillW = 580;
-        const pillH = 70;
+        const pillW = 480;
+        const pillH = 64;
         const pillX = (W - pillW) / 2;
-        const pillY = nameCardY + 225;
+        const pillY = 555;
         const pillGrad = ctx.createLinearGradient(pillX, pillY, pillX + pillW, pillY);
         pillGrad.addColorStop(0, "#ffd447");
-        pillGrad.addColorStop(1, "#00f0ff");
+        pillGrad.addColorStop(1, "#ffdf78");
         ctx.fillStyle = pillGrad;
-        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 35);
+        drawRoundedRect(ctx, pillX, pillY, pillW, pillH, 32);
         ctx.fill();
 
-        ctx.fillStyle = "#07070d";
-        ctx.font = `900 31px ${monoFont}`;
-        ctx.fillText(rank, W / 2, pillY + 46);
+        ctx.fillStyle = "#070810";
+        ctx.font = `800 28px ${sansFont}`;
+        ctx.fillText(rank, W / 2, pillY + 42);
 
-        // 7. Side-by-side luxury stat cards (Level + Time)
+        // 5. Minimalist Glass Score Bar (Level + Time side by side)
+        const cardX = 108;
+        const cardY = 740;
+        const cardW = W - 216;
+        const cardH = 380;
         const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
-        const statY = 815;
-        const statH = 340;
-        const statGap = 32;
-        const statW = (W - 220 - statGap) / 2;
-        const leftX = 110;
-        const rightX = leftX + statW + statGap;
-
-        // Left: Level
-        drawRoundedRect(ctx, leftX, statY, statW, statH, 32);
-        ctx.fillStyle = "rgba(14, 17, 32, 0.9)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.4)";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 26px ${monoFont}`;
-        ctx.fillText("LEVEL REACHED", leftX + statW / 2, statY + 72);
 
         ctx.save();
-        ctx.fillStyle = "#ffd447";
-        ctx.shadowColor = "rgba(255, 212, 71, 0.45)";
-        ctx.shadowBlur = 24;
-        ctx.font = `900 156px ${monoFont}`;
-        ctx.fillText(String(state.level).padStart(2, "0"), leftX + statW / 2, statY + 252);
-        ctx.restore();
-
-        // Right: Time
-        drawRoundedRect(ctx, rightX, statY, statW, statH, 32);
-        ctx.fillStyle = "rgba(14, 17, 32, 0.9)";
+        drawRoundedRect(ctx, cardX, cardY, cardW, cardH, 38);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.035)";
         ctx.fill();
-        ctx.strokeStyle = "rgba(0, 240, 255, 0.4)";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 26px ${monoFont}`;
-        ctx.fillText("TIME CLOCKED", rightX + statW / 2, statY + 72);
-
-        ctx.save();
-        ctx.fillStyle = "#00f0ff";
-        ctx.shadowColor = "rgba(0, 240, 255, 0.45)";
-        ctx.shadowBlur = 24;
-        ctx.font = `900 84px ${monoFont}`;
-        ctx.fillText(`${totalSec}s`, rightX + statW / 2, statY + 232);
-        ctx.restore();
-
-        // 8. New Year Celebration Banner + Fact Pill
-        drawRoundedRect(ctx, 110, 1220, W - 220, 165, 28);
-        ctx.fillStyle = "rgba(255, 212, 71, 0.07)";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.28)";
+        ctx.strokeStyle = "rgba(255, 255, 255, 0.14)";
         ctx.lineWidth = 2;
         ctx.stroke();
+        ctx.restore();
 
-        ctx.fillStyle = "#f3f6ff";
-        ctx.font = `800 36px ${sansFont}`;
-        ctx.fillText("READY FOR 2027", W / 2, 1286);
+        // Thin vertical center divider
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(W / 2, cardY + 70);
+        ctx.lineTo(W / 2, cardY + cardH - 70);
+        ctx.stroke();
+
+        // Left: Level
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `700 24px ${monoFont}`;
+        ctx.fillText("LEVEL", cardX + cardW * 0.25, cardY + 100);
 
         ctx.fillStyle = "#ffd447";
-        ctx.font = `700 26px ${monoFont}`;
-        ctx.fillText("2027 IS PRIME  •  STARTS FRIDAY", W / 2, 1345);
+        ctx.font = `900 164px ${monoFont}`;
+        ctx.fillText(String(state.level).padStart(2, "0"), cardX + cardW * 0.25, cardY + 280);
 
-        // 9. Story CTA + Site Link Pill
+        // Right: Time
         ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 28px ${monoFont}`;
-        ctx.fillText("THINK YOU CAN BEAT MY SCORE?", W / 2, 1525);
+        ctx.font = `700 24px ${monoFont}`;
+        ctx.fillText("TIME", cardX + cardW * 0.75, cardY + 100);
 
-        const ctaW = 660;
-        const ctaH = 98;
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = `900 84px ${monoFont}`;
+        ctx.fillText(`${totalSec}s`, cardX + cardW * 0.75, cardY + 256);
+
+        // 6. Clean New Year Motto
+        ctx.fillStyle = "#f3f6ff";
+        ctx.font = `700 40px ${sansFont}`;
+        ctx.fillText("Spot 2027. Beat the Clock.", W / 2, 1280);
+
+        ctx.fillStyle = "rgba(255, 212, 71, 0.85)";
+        ctx.font = `600 26px ${sansFont}`;
+        ctx.fillText("2027 is a prime year  •  Starts Friday", W / 2, 1340);
+
+        // 7. Clean Footer Site Pill
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `600 28px ${sansFont}`;
+        ctx.fillText("Think you can beat me before 12 AM?", W / 2, 1525);
+
+        const ctaW = 620;
+        const ctaH = 92;
         const ctaX = (W - ctaW) / 2;
         const ctaY = 1575;
-        drawRoundedRect(ctx, ctaX, ctaY, ctaW, ctaH, 49);
-        ctx.fillStyle = "rgba(0, 240, 255, 0.12)";
+        drawRoundedRect(ctx, ctaX, ctaY, ctaW, ctaH, 46);
+        ctx.fillStyle = "rgba(0, 240, 255, 0.1)";
         ctx.fill();
-        ctx.strokeStyle = "#00f0ff";
-        ctx.lineWidth = 3;
+        ctx.strokeStyle = "rgba(0, 240, 255, 0.7)";
+        ctx.lineWidth = 2.5;
         ctx.stroke();
 
         ctx.fillStyle = "#00f0ff";
-        ctx.font = `900 38px ${monoFont}`;
-        ctx.fillText(SITE_HOST, W / 2, ctaY + 62);
-
-        ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
-        ctx.font = `700 22px ${monoFont}`;
-        ctx.fillText("PLAY BEFORE 12:00 AM MIDNIGHT", W / 2, 1745);
+        ctx.font = `800 36px ${monoFont}`;
+        ctx.fillText(SITE_HOST, W / 2, ctaY + 58);
 
         return new Promise((resolve) => {
           canvas.toBlob((blob) => resolve(blob), "image/png");
@@ -3264,233 +3246,209 @@
         const monoFont = 'Consolas, Menlo, "Courier New", monospace';
         const sansFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
-        // Brushed obsidian metal base
+        // 1. Sleek brushed obsidian metal base
         const metalBg = ctx.createLinearGradient(0, 0, W, H);
-        metalBg.addColorStop(0, "#0b0c14");
-        metalBg.addColorStop(0.5, "#141624");
+        metalBg.addColorStop(0, "#090a11");
+        metalBg.addColorStop(0.5, "#131624");
         metalBg.addColorStop(1, "#07080e");
         ctx.fillStyle = metalBg;
         ctx.fillRect(0, 0, W, H);
 
-        // Warm brushed-gold spotlight
-        const sheen = ctx.createRadialGradient(W * 0.5, H * 0.36, 40, W * 0.5, H * 0.36, 620);
-        sheen.addColorStop(0, "rgba(255, 212, 71, 0.16)");
-        sheen.addColorStop(0.6, "rgba(0, 240, 255, 0.05)");
+        // Soft New Year champagne sheen
+        const sheen = ctx.createRadialGradient(W * 0.5, H * 0.34, 30, W * 0.5, H * 0.34, 580);
+        sheen.addColorStop(0, "rgba(255, 212, 71, 0.14)");
         sheen.addColorStop(1, "rgba(0, 0, 0, 0)");
         ctx.fillStyle = sheen;
         ctx.fillRect(0, 0, W, H);
 
-        // Horizontal brushed-metal micro grooves
-        ctx.fillStyle = "rgba(255, 255, 255, 0.018)";
-        for (let y = 0; y < H; y += 4) {
+        // Subtle brushed titanium lines
+        ctx.fillStyle = "rgba(255, 255, 255, 0.015)";
+        for (let y = 0; y < H; y += 5) {
           ctx.fillRect(0, y, W, 1);
         }
 
-        // Beveled engraved double metallic frame (shadow + highlight)
+        // Subtle New Year star sparkles
+        let seed = 777 + (info.level || 1) * 23;
+        const nextRand = () => {
+          seed = (seed * 1664525 + 1013904223) % 4294967296;
+          return seed / 4294967296;
+        };
+        for (let i = 0; i < 24; i++) {
+          const sx = 110 + nextRand() * (W - 220);
+          const sy = 110 + nextRand() * (H - 220);
+          ctx.save();
+          ctx.globalAlpha = 0.18 + nextRand() * 0.35;
+          ctx.fillStyle = "#ffd447";
+          ctx.beginPath();
+          ctx.arc(sx, sy, 1.5 + nextRand() * 2.5, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // 2. Clean double beveled gold engraved border
         ctx.save();
-        drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 36);
-        ctx.strokeStyle = "#3f2c09";
-        ctx.lineWidth = 10;
+        drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 38);
+        ctx.strokeStyle = "#3c2a08";
+        ctx.lineWidth = 8;
         ctx.stroke();
 
-        drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 34);
-        const frameGrad = ctx.createLinearGradient(50, 50, W - 50, H - 50);
-        frameGrad.addColorStop(0, "#fff2b2");
-        frameGrad.addColorStop(0.35, "#ffd447");
-        frameGrad.addColorStop(0.7, "#b68317");
-        frameGrad.addColorStop(1, "#ffd447");
-        ctx.strokeStyle = frameGrad;
-        ctx.lineWidth = 4;
+        const goldEdge = ctx.createLinearGradient(52, 52, W - 52, H - 52);
+        goldEdge.addColorStop(0, "#fff2b2");
+        goldEdge.addColorStop(0.5, "#ffd447");
+        goldEdge.addColorStop(1, "#b88618");
+        ctx.strokeStyle = goldEdge;
+        ctx.lineWidth = 3;
         ctx.stroke();
 
-        drawRoundedRect(ctx, 74, 74, W - 148, H - 148, 26);
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.35)";
+        drawRoundedRect(ctx, 76, 76, W - 152, H - 152, 28);
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.25)";
         ctx.lineWidth = 1.5;
         ctx.stroke();
         ctx.restore();
 
-        // Corner engraved rivets
-        const rivets = [[96, 96], [W - 96, 96], [96, H - 96], [W - 96, H - 96]];
-        rivets.forEach(([rx, ry]) => {
-          ctx.beginPath();
-          ctx.arc(rx, ry, 11, 0, Math.PI * 2);
-          ctx.fillStyle = "#18140b";
-          ctx.fill();
-          ctx.strokeStyle = "#ffd447";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-          ctx.beginPath();
-          ctx.moveTo(rx - 5, ry);
-          ctx.lineTo(rx + 5, ry);
-          ctx.stroke();
-        });
-
+        // Corner New Year stars
+        ctx.fillStyle = "#ffd447";
+        ctx.font = `700 26px ${sansFont}`;
         ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        [[76, 76], [W - 76, 76], [76, H - 76], [W - 76, H - 76]].forEach(([x, y]) => {
+          ctx.fillText("✦", x, y);
+        });
+        ctx.textBaseline = "alphabetic";
 
-        // Header Ribbon
+        // 3. Minimalist Header
         const badgeText = info.isFinalWinner
-          ? "OFFICIAL 2027 WINNER"
+          ? "OFFICIAL 2027 CHAMPION"
           : "CURRENT FIRST PLACE";
         const subText = info.isFinalWinner
-          ? "MIDNIGHT 2027  •  FINAL VERIFIED CHAMPION"
-          : "MIDNIGHT 2027  •  LIVE #1 RECORD";
+          ? "NEW YEAR 2027  •  FINAL VERIFIED WINNER"
+          : "NEW YEAR'S EVE 2026  •  LIVE #1 RECORD";
 
-        const ribW = 620;
-        const ribH = 66;
+        const ribW = 540;
+        const ribH = 58;
         const ribX = (W - ribW) / 2;
-        const ribY = 122;
-        const ribGrad = ctx.createLinearGradient(ribX, ribY, ribX + ribW, ribY);
-        ribGrad.addColorStop(0, "#ffd447");
-        ribGrad.addColorStop(0.5, "#fff2b2");
-        ribGrad.addColorStop(1, "#ffd447");
-        ctx.fillStyle = ribGrad;
-        drawRoundedRect(ctx, ribX, ribY, ribW, ribH, 33);
+        const ribY = 128;
+        ctx.fillStyle = goldEdge;
+        drawRoundedRect(ctx, ribX, ribY, ribW, ribH, 29);
         ctx.fill();
 
         ctx.fillStyle = "#08080e";
-        ctx.font = `900 30px ${monoFont}`;
-        ctx.fillText(badgeText, W / 2, ribY + 44);
-
-        ctx.fillStyle = "#00f0ff";
-        ctx.font = `700 22px ${monoFont}`;
-        ctx.fillText(subText, W / 2, 232);
-
-        // Recessed Engraved Nameplate
-        const plateX = 108;
-        const plateY = 278;
-        const plateW = W - 216;
-        const plateH = 260;
-
-        ctx.save();
-        drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 24);
-        ctx.fillStyle = "#06070d";
-        ctx.fill();
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.55)";
-        ctx.lineWidth = 2.5;
-        ctx.stroke();
-
-        // Inner bevel shadow at top + catch-light at bottom
-        drawRoundedRect(ctx, plateX + 6, plateY + 6, plateW - 12, plateH - 12, 20);
-        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
-        ctx.lineWidth = 4;
-        ctx.stroke();
-        ctx.restore();
+        ctx.font = `900 26px ${sansFont}`;
+        ctx.fillText(badgeText, W / 2, ribY + 38);
 
         ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 22px ${monoFont}`;
-        ctx.fillText("ENGRAVED IN HONOR OF", W / 2, plateY + 56);
+        ctx.font = `600 22px ${monoFont}`;
+        ctx.fillText(subText, W / 2, 232);
+
+        // 4. Engraved Nameplate (Recessed obsidian + chiseled gold name)
+        const plateX = 110;
+        const plateY = 285;
+        const plateW = W - 220;
+        const plateH = 265;
+
+        drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 26);
+        ctx.fillStyle = "#06070c";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.45)";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `600 21px ${monoFont}`;
+        ctx.fillText("ENGRAVED FOR", W / 2, plateY + 60);
 
         const cleanName = (info.name || "CHAMPION").toUpperCase();
-        let nameSize = 86;
-        if (cleanName.length > 9) nameSize = 68;
-        else if (cleanName.length > 6) nameSize = 76;
+        let nameSize = 92;
+        if (cleanName.length > 9) nameSize = 70;
+        else if (cleanName.length > 6) nameSize = 80;
 
-        // Chiseled metallic gold text (dark top-left chisel shadow + bright gold face)
+        // Chiseled gold engraving effect
         ctx.font = `900 ${nameSize}px ${sansFont}`;
         ctx.fillStyle = "#2b1d04";
-        ctx.fillText(cleanName, W / 2 - 2, plateY + 162 - 2, plateW - 60);
-        ctx.fillStyle = "#fff1ad";
-        ctx.fillText(cleanName, W / 2 + 1, plateY + 162 + 1, plateW - 60);
+        ctx.fillText(cleanName, W / 2 - 2, plateY + 165 - 2, plateW - 64);
+        ctx.fillStyle = "#fff4bd";
+        ctx.fillText(cleanName, W / 2 + 1, plateY + 165 + 1, plateW - 64);
         ctx.fillStyle = "#ffd447";
-        ctx.fillText(cleanName, W / 2, plateY + 162, plateW - 60);
+        ctx.fillText(cleanName, W / 2, plateY + 165, plateW - 64);
 
         ctx.fillStyle = "#00f0ff";
-        ctx.font = `700 24px ${monoFont}`;
-        ctx.fillText(`RANK: ${getRankTitle(info.level).toUpperCase()}`, W / 2, plateY + 220);
+        ctx.font = `700 23px ${sansFont}`;
+        ctx.fillText(getRankTitle(info.level).toUpperCase(), W / 2, plateY + 224);
 
-        // Engraved Stats Plates (Level + Exact Millisecond Time)
-        const statY = 582;
-        const statH = 225;
-        const statGap = 28;
-        const statW = (W - 216 - statGap) / 2;
-        const sLeftX = 108;
-        const sRightX = sLeftX + statW + statGap;
+        // 5. Clean Divided Stats Row (Level | Exact Time)
+        const statY = 595;
+        const statH = 215;
         const exactSec = (Number(info.timeMs || 0) / 1000).toFixed(3);
 
-        [
-          { x: sLeftX, lbl: "LEVEL REACHED", val: String(info.level).padStart(2, "0"), color: "#ffd447", size: 108 },
-          { x: sRightX, lbl: "EXACT TIME", val: `${exactSec}s`, color: "#00f0ff", size: 68 }
-        ].forEach((box) => {
-          drawRoundedRect(ctx, box.x, statY, statW, statH, 22);
-          ctx.fillStyle = "#070810";
-          ctx.fill();
-          ctx.strokeStyle = "rgba(255, 212, 71, 0.38)";
-          ctx.lineWidth = 2;
-          ctx.stroke();
-
-          ctx.fillStyle = "#8a94b8";
-          ctx.font = `700 22px ${monoFont}`;
-          ctx.fillText(box.lbl, box.x + statW / 2, statY + 56);
-
-          ctx.fillStyle = "#221805";
-          ctx.font = `900 ${box.size}px ${monoFont}`;
-          ctx.fillText(box.val, box.x + statW / 2 - 2, statY + 162 - 2, statW - 32);
-          ctx.fillStyle = box.color;
-          ctx.fillText(box.val, box.x + statW / 2, statY + 162, statW - 32);
-        });
-
-        // Engraved Proof Word Seal Box
-        const proofX = 108;
-        const proofY = 852;
-        const proofW = W - 216;
-        const proofH = 260;
-
-        drawRoundedRect(ctx, proofX, proofY, proofW, proofH, 24);
-        const proofGrad = ctx.createLinearGradient(proofX, proofY, proofX + proofW, proofY + proofH);
-        proofGrad.addColorStop(0, "#0d0b06");
-        proofGrad.addColorStop(0.5, "#17130a");
-        proofGrad.addColorStop(1, "#090a10");
-        ctx.fillStyle = proofGrad;
+        drawRoundedRect(ctx, 110, statY, W - 220, statH, 24);
+        ctx.fillStyle = "rgba(255, 255, 255, 0.025)";
         ctx.fill();
-        ctx.strokeStyle = "#ffd447";
-        ctx.lineWidth = 2.5;
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.25)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.28)";
+        ctx.beginPath();
+        ctx.moveTo(W / 2, statY + 42);
+        ctx.lineTo(W / 2, statY + statH - 42);
+        ctx.stroke();
+
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `700 21px ${monoFont}`;
+        ctx.fillText("LEVEL REACHED", 110 + (W - 220) * 0.25, statY + 58);
+        ctx.fillText("EXACT TIME", 110 + (W - 220) * 0.75, statY + 58);
+
+        ctx.fillStyle = "#ffd447";
+        ctx.font = `900 102px ${monoFont}`;
+        ctx.fillText(String(info.level).padStart(2, "0"), 110 + (W - 220) * 0.25, statY + 162);
+
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = `900 66px ${monoFont}`;
+        ctx.fillText(`${exactSec}s`, 110 + (W - 220) * 0.75, statY + 150);
+
+        // 6. Engraved Proof Word Seal
+        const proofY = 855;
+        const proofH = 265;
+        drawRoundedRect(ctx, 110, proofY, W - 220, proofH, 26);
+        ctx.fillStyle = "#07080e";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.65)";
+        ctx.lineWidth = 2;
         ctx.stroke();
 
         ctx.fillStyle = "#ffd447";
-        ctx.font = `700 22px ${monoFont}`;
-        ctx.fillText("✦  ENGRAVED PROOF WORD  ✦", W / 2, proofY + 56);
+        ctx.font = `700 21px ${monoFont}`;
+        ctx.fillText("✦   ENGRAVED PROOF WORD   ✦", W / 2, proofY + 58);
 
         const wordText = (info.proofWord || "UNCLAIMED").toUpperCase();
-        let wordSize = 72;
+        let wordSize = 74;
         if (wordText.length > 13) wordSize = 50;
         else if (wordText.length > 9) wordSize = 58;
 
         ctx.font = `900 ${wordSize}px ${monoFont}`;
         ctx.fillStyle = "#261a04";
-        ctx.fillText(wordText, W / 2 - 2, proofY + 150 - 2, proofW - 60);
-        ctx.fillStyle = "#fff6cc";
-        ctx.fillText(wordText, W / 2, proofY + 150, proofW - 60);
-
-        // Engraved underline
-        ctx.strokeStyle = "rgba(255, 212, 71, 0.5)";
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.moveTo(proofX + 110, proofY + 180);
-        ctx.lineTo(proofX + proofW - 110, proofY + 180);
-        ctx.stroke();
+        ctx.fillText(wordText, W / 2 - 2, proofY + 152 - 2, W - 280);
+        ctx.fillStyle = "#fff8d6";
+        ctx.fillText(wordText, W / 2, proofY + 152, W - 280);
 
         ctx.fillStyle = "#8a94b8";
-        ctx.font = `700 20px ${monoFont}`;
+        ctx.font = `600 20px ${sansFont}`;
         ctx.fillText(
           info.isFinalWinner
-            ? "VERIFIED BY MIDNIGHT 2027 AT 12:00 AM"
-            : "VALID AS PROOF IF #1 HOLDS AT 12:00 AM",
+            ? "Verified Official Winner  •  12:00 AM"
+            : "Keep Private Until 12:00 AM Winner Announcement",
           W / 2,
-          proofY + 222
+          proofY + 216
         );
 
-        // Footer site & timestamp
+        // 7. Footer
         ctx.fillStyle = "#00f0ff";
-        ctx.font = `900 34px ${monoFont}`;
-        ctx.fillText(SITE_HOST, W / 2, 1230);
+        ctx.font = `800 32px ${monoFont}`;
+        ctx.fillText(SITE_HOST, W / 2, 1245);
 
-        ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
-        ctx.font = `700 20px ${monoFont}`;
-        ctx.fillText(
-          info.isFinalWinner ? "OFFICIAL 2027 EDITION  •  VERIFIED" : "NEW YEAR'S EVE 2026  •  MIDNIGHT 2027",
-          W / 2,
-          1285
-        );
+        ctx.fillStyle = "rgba(255, 212, 71, 0.68)";
+        ctx.font = `600 20px ${sansFont}`;
+        ctx.fillText("MIDNIGHT 2027  •  NEW YEAR'S EDITION", W / 2, 1295);
 
         return new Promise((resolve) => {
           canvas.toBlob((blob) => resolve(blob), "image/png");
@@ -3584,7 +3542,9 @@
       btnEngravedDownload.addEventListener("click", () => {
         if (!activeEngravedBlob) return;
         downloadBlob(activeEngravedBlob, activeEngravedFilename);
-        showToast("Engraved Card downloaded!");
+        proofTipBox.classList.add("highlight");
+        proofTipBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showToast("Downloaded! Post it PRIVATE now, make PUBLIC at 12 AM!");
       });
 
       btnEngravedShare.addEventListener("click", async () => {
