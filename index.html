@@ -2053,9 +2053,10 @@
               })
             });
           } else if (cfg.firebaseUrl) {
-            const endpoint = `${cfg.firebaseUrl.replace(/\/$/, "")}/scores.json`;
+            const safeId = encodeURIComponent(entry.id || `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`);
+            const endpoint = `${cfg.firebaseUrl.replace(/\/$/, "")}/scores/${safeId}.json`;
             await fetch(endpoint, {
-              method: "POST",
+              method: "PUT",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({
                 id: entry.id,
@@ -2099,8 +2100,12 @@
               return { mode: "live", entries: normalizeEntries(await res.json()) };
             }
           } else if (cfg.firebaseUrl) {
-            const endpoint = `${cfg.firebaseUrl.replace(/\/$/, "")}/scores.json`;
-            const res = await fetch(endpoint);
+            const base = cfg.firebaseUrl.replace(/\/$/, "");
+            let res = await fetch(`${base}/scores.json?orderBy=%22level%22&limitToLast=${LB_MAX_ENTRIES}`);
+            if (!res.ok) {
+              // Fallback if .indexOn: ["level"] rule is not configured yet
+              res = await fetch(`${base}/scores.json`);
+            }
             if (res.ok) {
               const data = await res.json();
               const list = data && typeof data === "object" ? Object.values(data) : [];
@@ -2153,7 +2158,13 @@
 
         const rankSpan = lbMyRank.firstElementChild;
         const bestSpan = lbMyRank.lastElementChild;
-        rankSpan.textContent = myIndex >= 0 ? `YOUR RANK: #${myIndex + 1}` : "YOUR RANK: UNRANKED";
+        if (myIndex >= 0) {
+          rankSpan.textContent = `YOUR RANK: #${myIndex + 1}`;
+        } else if (state.phase === "end" && !state.scoreSubmitted) {
+          rankSpan.textContent = "NOT SUBMITTED YET";
+        } else {
+          rankSpan.textContent = "YOUR RANK: UNRANKED";
+        }
         bestSpan.textContent = entries.length > 0
           ? `#1: LVL ${entries[0].level} (${(entries[0].timeMs / 1000).toFixed(2)}s)`
           : "NO SCORES YET";
@@ -2161,7 +2172,9 @@
         if (entries.length === 0) {
           const empty = document.createElement("div");
           empty.className = "lb-empty";
-          empty.textContent = "No runs recorded yet. Finish a game to claim #1!";
+          empty.textContent = state.phase === "end" && !state.scoreSubmitted
+            ? "Close this box, enter your name, and tap SUBMIT to claim #1!"
+            : "No runs recorded yet. Finish a game to claim #1!";
           lbList.appendChild(empty);
           return;
         }
