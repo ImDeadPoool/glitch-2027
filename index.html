@@ -770,6 +770,204 @@
       gap: 8px;
     }
 
+    .end-actions-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-gold-outline {
+      height: 43px;
+      font-size: 0.8rem;
+      color: var(--gold);
+      background: rgba(255, 212, 71, 0.08);
+      border: 1px solid rgba(255, 212, 71, 0.42);
+    }
+
+    /* GLOBAL LEADERBOARD MODAL */
+    .lb-card {
+      width: 100%;
+      max-width: 420px;
+      height: min(82dvh, 620px);
+      padding: 16px 14px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, #13162a, #090a14);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      box-shadow: 0 0 42px rgba(0, 240, 255, 0.18);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .lb-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .lb-title-group {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      text-align: left;
+    }
+
+    .lb-title {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 1.08rem;
+      font-weight: 900;
+      color: var(--text);
+      letter-spacing: 0.06em;
+    }
+
+    .lb-status {
+      font-family: var(--font-mono);
+      font-size: 0.65rem;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+    }
+
+    .lb-status.live {
+      color: var(--cyan);
+    }
+
+    .lb-header-btns {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .lb-icon-btn {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      border: 1px solid rgba(0, 240, 255, 0.25);
+      background: rgba(17, 20, 36, 0.9);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .lb-icon-btn:active {
+      transform: scale(0.92);
+    }
+
+    .lb-my-rank {
+      flex-shrink: 0;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(0, 240, 255, 0.08);
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      font-family: var(--font-mono);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--cyan);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lb-cols {
+      flex-shrink: 0;
+      display: grid;
+      grid-template-columns: 54px 1fr 56px 68px;
+      gap: 6px;
+      padding: 0 10px 4px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .lb-cols span:nth-child(3),
+    .lb-cols span:nth-child(4) {
+      text-align: right;
+    }
+
+    .lb-list {
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      touch-action: pan-y;
+      -webkit-overflow-scrolling: touch;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      padding-right: 2px;
+    }
+
+    .lb-row {
+      display: grid;
+      grid-template-columns: 54px 1fr 56px 68px;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(7, 7, 13, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.05);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    .lb-row.is-me {
+      background: rgba(0, 240, 255, 0.14);
+      border-color: rgba(0, 240, 255, 0.55);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.14);
+    }
+
+    .lb-rank {
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .lb-row.top-1 .lb-rank { color: var(--gold); }
+    .lb-row.top-2 .lb-rank { color: var(--cyan); }
+    .lb-row.top-3 .lb-rank { color: #ff9f43; }
+
+    .lb-name {
+      color: var(--text);
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-align: left;
+    }
+
+    .lb-lvl {
+      text-align: right;
+      font-weight: 800;
+      color: var(--gold);
+    }
+
+    .lb-time {
+      text-align: right;
+      color: var(--cyan);
+    }
+
+    .lb-empty {
+      margin: auto;
+      padding: 24px 12px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
     /* Toast feedback */
     .toast {
       position: fixed;
@@ -943,7 +1141,10 @@
 
         <div class="end-actions">
           <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
-          <button type="button" class="btn btn-outline" id="btn-story">SAVE 9:16 STORY CARD</button>
+          <div class="end-actions-row">
+            <button type="button" class="btn btn-outline" id="btn-story">9:16 CARD</button>
+            <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">TOP 999</button>
+          </div>
           <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
         </div>
       </section>
@@ -975,6 +1176,36 @@
       <p class="modal-sub">Inject a one-time midnight surge for <strong>+5.0 seconds</strong> and keep climbing from Level <span id="revive-level-num">1</span>.</p>
       <button type="button" class="btn btn-primary" id="btn-revive">REVIVE (+5s)</button>
       <button type="button" class="btn btn-ghost" id="btn-skip-revive">NO THANKS, SHOW SCORE</button>
+    </div>
+  </div>
+
+  <!-- GLOBAL TOP 999 LEADERBOARD MODAL -->
+  <div class="modal-overlay" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="lb-title">
+    <div class="lb-card">
+      <div class="lb-header">
+        <div class="lb-title-group">
+          <h2 class="lb-title" id="lb-title">TOP 999 LEADERBOARD</h2>
+          <span class="lb-status" id="lb-status">LOADING...</span>
+        </div>
+        <div class="lb-header-btns">
+          <button type="button" class="lb-icon-btn" id="btn-lb-refresh" aria-label="Refresh Leaderboard" title="Refresh">↻</button>
+          <button type="button" class="lb-icon-btn" id="btn-lb-close" aria-label="Close Leaderboard" title="Close">✕</button>
+        </div>
+      </div>
+
+      <div class="lb-my-rank" id="lb-my-rank">
+        <span>YOUR RANK: --</span>
+        <span>BEST: --</span>
+      </div>
+
+      <div class="lb-cols" aria-hidden="true">
+        <span>RANK</span>
+        <span>PLAYER</span>
+        <span>LVL</span>
+        <span>TIME</span>
+      </div>
+
+      <div class="lb-list" id="lb-list" role="list"></div>
     </div>
   </div>
 
@@ -1032,7 +1263,14 @@
       const endTime = document.getElementById("end-time");
       const btnShare = document.getElementById("btn-share");
       const btnStory = document.getElementById("btn-story");
+      const btnLeaderboard = document.getElementById("btn-leaderboard");
       const btnAgain = document.getElementById("btn-again");
+      const leaderboardModal = document.getElementById("leaderboard-modal");
+      const lbStatus = document.getElementById("lb-status");
+      const lbMyRank = document.getElementById("lb-my-rank");
+      const lbList = document.getElementById("lb-list");
+      const btnLbRefresh = document.getElementById("btn-lb-refresh");
+      const btnLbClose = document.getElementById("btn-lb-close");
       const toastEl = document.getElementById("toast");
 
       const confettiCanvas = document.getElementById("confetti-canvas");
@@ -1053,7 +1291,8 @@
         lastTickSecond: null,
         playerName: "",
         sequence: [],
-        seqIndex: 0
+        seqIndex: 0,
+        lastRunId: ""
       };
 
       // Restore name & mute preference
@@ -1552,6 +1791,7 @@
         state.phase = "playing";
 
         reviveModal.classList.remove("active");
+        leaderboardModal.classList.remove("active");
         setScreen("game");
         buildLevel(1);
         renderTimer();
@@ -1576,7 +1816,272 @@
         endTime.textContent = `${totalSec}s`;
 
         setScreen("end");
+        pendingSubmit = submitScore({
+          id: state.lastRunId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+          name: (state.playerName || "ANON").slice(0, 12),
+          level: state.level,
+          timeMs: Math.round(state.totalElapsedMs)
+        });
       }
+
+      // =========================================================
+      // GLOBAL TOP 999 LEADERBOARD (Remote REST + Local Fallback)
+      // =========================================================
+      /**
+       * To enable cross-device Live Global Top 999, set one of:
+       *   window.LEADERBOARD_CONFIG = { supabaseUrl: "https://XYZ.supabase.co", supabaseKey: "ANON_KEY", supabaseTable: "leaderboard" };
+       *   OR { firebaseUrl: "https://YOUR-APP-default-rtdb.firebaseio.com" };
+       *   OR { apiUrl: "https://your-api.example.com/leaderboard" };
+       */
+      const LB_STORAGE_KEY = "glitch2027_lb_v1";
+      const LB_MAX_ENTRIES = 999;
+      let pendingSubmit = Promise.resolve();
+
+      function getLeaderboardConfig() {
+        return window.LEADERBOARD_CONFIG || {};
+      }
+
+      function hasRemoteBackend(cfg) {
+        return Boolean(
+          (cfg.supabaseUrl && cfg.supabaseKey) ||
+          cfg.firebaseUrl ||
+          cfg.apiUrl
+        );
+      }
+
+      function normalizeEntries(rawList) {
+        if (!Array.isArray(rawList)) return [];
+        const clean = [];
+        for (let i = 0; i < rawList.length; i++) {
+          const item = rawList[i];
+          if (!item || typeof item !== "object") continue;
+          const level = Number(item.level);
+          const timeMs = Number(item.timeMs ?? item.time_ms);
+          if (!Number.isFinite(level) || level < 1 || !Number.isFinite(timeMs) || timeMs < 0) continue;
+          const name = String(item.name || "ANON").trim().slice(0, 12) || "ANON";
+          clean.push({
+            id: String(item.id || ""),
+            name,
+            level: Math.floor(level),
+            timeMs: Math.round(timeMs)
+          });
+        }
+        clean.sort((a, b) => b.level - a.level || a.timeMs - b.timeMs);
+        return clean.slice(0, LB_MAX_ENTRIES);
+      }
+
+      function readLocalBoard() {
+        try {
+          const raw = localStorage.getItem(LB_STORAGE_KEY);
+          return raw ? normalizeEntries(JSON.parse(raw)) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function writeLocalBoard(entries) {
+        try {
+          localStorage.setItem(LB_STORAGE_KEY, JSON.stringify(entries.slice(0, LB_MAX_ENTRIES)));
+        } catch (_) {}
+      }
+
+      async function submitScore(entry) {
+        const local = readLocalBoard();
+        local.push(entry);
+        writeLocalBoard(normalizeEntries(local));
+
+        const cfg = getLeaderboardConfig();
+        try {
+          if (cfg.supabaseUrl && cfg.supabaseKey) {
+            const table = cfg.supabaseTable || "leaderboard";
+            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/${encodeURIComponent(table)}`;
+            await fetch(endpoint, {
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "apikey": cfg.supabaseKey,
+                "Authorization": `Bearer ${cfg.supabaseKey}`,
+                "Prefer": "return=minimal"
+              },
+              body: JSON.stringify({
+                name: entry.name,
+                level: entry.level,
+                time_ms: entry.timeMs
+              })
+            });
+          } else if (cfg.firebaseUrl) {
+            const endpoint = `${cfg.firebaseUrl.replace(/\/$/, "")}/scores.json`;
+            await fetch(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                id: entry.id,
+                name: entry.name,
+                level: entry.level,
+                timeMs: entry.timeMs,
+                ts: Date.now()
+              })
+            });
+          } else if (cfg.apiUrl) {
+            await fetch(cfg.apiUrl, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(entry)
+            });
+          }
+        } catch (_) {
+          // Local board already preserved if offline
+        }
+      }
+
+      async function fetchLeaderboard() {
+        const cfg = getLeaderboardConfig();
+        const remoteConfigured = hasRemoteBackend(cfg);
+
+        if (!remoteConfigured) {
+          return { mode: "local", entries: readLocalBoard() };
+        }
+
+        try {
+          if (cfg.supabaseUrl && cfg.supabaseKey) {
+            const table = cfg.supabaseTable || "leaderboard";
+            const endpoint = `${cfg.supabaseUrl.replace(/\/$/, "")}/rest/v1/${encodeURIComponent(table)}?select=name,level,time_ms&order=level.desc,time_ms.asc&limit=${LB_MAX_ENTRIES}`;
+            const res = await fetch(endpoint, {
+              headers: {
+                "apikey": cfg.supabaseKey,
+                "Authorization": `Bearer ${cfg.supabaseKey}`
+              }
+            });
+            if (res.ok) {
+              return { mode: "live", entries: normalizeEntries(await res.json()) };
+            }
+          } else if (cfg.firebaseUrl) {
+            const endpoint = `${cfg.firebaseUrl.replace(/\/$/, "")}/scores.json`;
+            const res = await fetch(endpoint);
+            if (res.ok) {
+              const data = await res.json();
+              const list = data && typeof data === "object" ? Object.values(data) : [];
+              return { mode: "live", entries: normalizeEntries(list) };
+            }
+          } else if (cfg.apiUrl) {
+            const res = await fetch(cfg.apiUrl);
+            if (res.ok) {
+              const data = await res.json();
+              const list = Array.isArray(data) ? data : (data && data.entries) || [];
+              return { mode: "live", entries: normalizeEntries(list) };
+            }
+          }
+        } catch (_) {}
+
+        return { mode: "offline", entries: readLocalBoard() };
+      }
+
+      function renderLeaderboard(entries, mode) {
+        if (mode === "live") {
+          lbStatus.textContent = `LIVE GLOBAL • TOP ${LB_MAX_ENTRIES}`;
+          lbStatus.classList.add("live");
+        } else if (mode === "offline") {
+          lbStatus.textContent = "OFFLINE CACHE • SHOWING SAVED RUNS";
+          lbStatus.classList.remove("live");
+        } else {
+          lbStatus.textContent = `LOCAL TOP ${LB_MAX_ENTRIES} • CONNECT DB FOR GLOBAL`;
+          lbStatus.classList.remove("live");
+        }
+
+        lbList.innerHTML = "";
+        const myName = (state.playerName || "ANON").slice(0, 12).toUpperCase();
+        let myIndex = -1;
+
+        for (let i = 0; i < entries.length; i++) {
+          const row = entries[i];
+          if (state.lastRunId && row.id === state.lastRunId) {
+            myIndex = i;
+            break;
+          }
+          if (
+            myIndex === -1 &&
+            row.name.toUpperCase() === myName &&
+            row.level === state.level &&
+            Math.abs(row.timeMs - Math.round(state.totalElapsedMs)) <= 50
+          ) {
+            myIndex = i;
+          }
+        }
+
+        const rankSpan = lbMyRank.firstElementChild;
+        const bestSpan = lbMyRank.lastElementChild;
+        rankSpan.textContent = myIndex >= 0 ? `YOUR RANK: #${myIndex + 1}` : "YOUR RANK: UNRANKED";
+        bestSpan.textContent = entries.length > 0
+          ? `#1: LVL ${entries[0].level} (${(entries[0].timeMs / 1000).toFixed(2)}s)`
+          : "NO SCORES YET";
+
+        if (entries.length === 0) {
+          const empty = document.createElement("div");
+          empty.className = "lb-empty";
+          empty.textContent = "No runs recorded yet. Finish a game to claim #1!";
+          lbList.appendChild(empty);
+          return;
+        }
+
+        const fragment = document.createDocumentFragment();
+        for (let i = 0; i < entries.length; i++) {
+          const e = entries[i];
+          const row = document.createElement("div");
+          row.className = "lb-row";
+          row.setAttribute("role", "listitem");
+          if (i === 0) row.classList.add("top-1");
+          else if (i === 1) row.classList.add("top-2");
+          else if (i === 2) row.classList.add("top-3");
+          if (i === myIndex) row.classList.add("is-me");
+
+          const cRank = document.createElement("span");
+          cRank.className = "lb-rank";
+          cRank.textContent = `#${i + 1}`;
+
+          const cName = document.createElement("span");
+          cName.className = "lb-name";
+          cName.textContent = e.name;
+
+          const cLvl = document.createElement("span");
+          cLvl.className = "lb-lvl";
+          cLvl.textContent = String(e.level).padStart(2, "0");
+
+          const cTime = document.createElement("span");
+          cTime.className = "lb-time";
+          cTime.textContent = `${(e.timeMs / 1000).toFixed(2)}s`;
+
+          row.appendChild(cRank);
+          row.appendChild(cName);
+          row.appendChild(cLvl);
+          row.appendChild(cTime);
+          fragment.appendChild(row);
+        }
+        lbList.appendChild(fragment);
+      }
+
+      async function openLeaderboard() {
+        leaderboardModal.classList.add("active");
+        lbStatus.textContent = "SYNCING TOP 999...";
+        lbStatus.classList.remove("live");
+        lbList.innerHTML = '<div class="lb-empty">Fetching leaderboard...</div>';
+        await pendingSubmit.catch(() => {});
+        const { mode, entries } = await fetchLeaderboard();
+        renderLeaderboard(entries, mode);
+      }
+
+      btnLeaderboard.addEventListener("click", openLeaderboard);
+      btnLbRefresh.addEventListener("click", openLeaderboard);
+      btnLbClose.addEventListener("click", () => {
+        leaderboardModal.classList.remove("active");
+      });
+      leaderboardModal.addEventListener("click", (e) => {
+        if (e.target === leaderboardModal) leaderboardModal.classList.remove("active");
+      });
+      window.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && leaderboardModal.classList.contains("active")) {
+          leaderboardModal.classList.remove("active");
+        }
+      });
 
       // =========================================================
       // REVIVE HANDLER (window.onReviveRequested)
