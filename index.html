@@ -906,7 +906,7 @@
     .lb-cols {
       flex-shrink: 0;
       display: grid;
-      grid-template-columns: 54px 1fr 56px 68px;
+      grid-template-columns: 58px 1fr 54px 66px;
       gap: 6px;
       padding: 0 10px 4px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -936,7 +936,7 @@
 
     .lb-row {
       display: grid;
-      grid-template-columns: 54px 1fr 56px 68px;
+      grid-template-columns: 58px 1fr 54px 66px;
       align-items: center;
       gap: 6px;
       padding: 8px 10px;
@@ -960,9 +960,61 @@
       color: var(--muted);
     }
 
-    .lb-row.top-1 .lb-rank { color: var(--gold); }
-    .lb-row.top-2 .lb-rank { color: var(--cyan); }
-    .lb-row.top-3 .lb-rank { color: #ff9f43; }
+    .lb-row.top-1 {
+      background: linear-gradient(90deg, rgba(255, 212, 71, 0.2), rgba(255, 212, 71, 0.05));
+      border-color: rgba(255, 212, 71, 0.65);
+      box-shadow: 0 0 14px rgba(255, 212, 71, 0.16);
+    }
+
+    .lb-row.top-2 {
+      background: linear-gradient(90deg, rgba(0, 240, 255, 0.16), rgba(0, 240, 255, 0.04));
+      border-color: rgba(0, 240, 255, 0.52);
+      box-shadow: 0 0 12px rgba(0, 240, 255, 0.12);
+    }
+
+    .lb-row.top-3 {
+      background: linear-gradient(90deg, rgba(255, 159, 67, 0.16), rgba(255, 159, 67, 0.04));
+      border-color: rgba(255, 159, 67, 0.52);
+      box-shadow: 0 0 12px rgba(255, 159, 67, 0.12);
+    }
+
+    .lb-row.top-1 .lb-rank,
+    .lb-row.top-2 .lb-rank,
+    .lb-row.top-3 .lb-rank {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      min-width: 34px;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 900;
+      color: #07070d;
+    }
+
+    .lb-row.top-1 .lb-rank {
+      background: #ffd447;
+      box-shadow: 0 0 10px rgba(255, 212, 71, 0.5);
+    }
+
+    .lb-row.top-2 .lb-rank {
+      background: #00f0ff;
+      box-shadow: 0 0 10px rgba(0, 240, 255, 0.45);
+    }
+
+    .lb-row.top-3 .lb-rank {
+      background: #ff9f43;
+      box-shadow: 0 0 10px rgba(255, 159, 67, 0.45);
+    }
+
+    .lb-row.top-1 .lb-name { color: #fff7d6; }
+    .lb-row.top-2 .lb-name { color: #e2fcff; }
+    .lb-row.top-3 .lb-name { color: #ffebd6; }
+
+    .lb-row.is-me {
+      outline: 1.5px solid #ffffff;
+      outline-offset: -1px;
+    }
 
     .lb-name {
       color: var(--text);
@@ -1170,7 +1222,7 @@
             id="end-name-input"
             class="end-name-input"
             maxlength="12"
-            placeholder="NAME FOR TOP 10..."
+            placeholder="NAME FOR TOP 1000..."
             aria-label="Your name for leaderboard"
           >
           <button type="submit" class="btn btn-submit-score" id="btn-submit-score">SUBMIT</button>
@@ -1180,7 +1232,7 @@
           <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
           <div class="end-actions-row">
             <button type="button" class="btn btn-outline" id="btn-story">9:16 CARD</button>
-            <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">TOP 10</button>
+            <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">TOP 1000</button>
           </div>
           <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
         </div>
@@ -1216,12 +1268,12 @@
     </div>
   </div>
 
-  <!-- GLOBAL TOP 10 LEADERBOARD MODAL -->
+  <!-- GLOBAL TOP 1000 LEADERBOARD MODAL -->
   <div class="modal-overlay" id="leaderboard-modal" role="dialog" aria-modal="true" aria-labelledby="lb-title">
     <div class="lb-card">
       <div class="lb-header">
         <div class="lb-title-group">
-          <h2 class="lb-title" id="lb-title">TOP 10 LEADERBOARD</h2>
+          <h2 class="lb-title" id="lb-title">TOP 1000 LEADERBOARD</h2>
           <span class="lb-status" id="lb-status">LOADING...</span>
         </div>
         <div class="lb-header-btns">
@@ -1308,7 +1360,7 @@
         }
       },
 
-      async fetchTop10() {
+      async fetchTop1000() {
         const client = await getFirestoreClient();
         if (!client) return null;
         const { db, fs } = client;
@@ -1320,7 +1372,7 @@
             scoresRef,
             fs.orderBy("level", "desc"),
             fs.orderBy("timeMs", "asc"),
-            fs.limit(10)
+            fs.limit(1000)
           );
           snap = await fs.getDocs(q);
         } catch (err) {
@@ -1328,7 +1380,7 @@
             const qFallback = fs.query(
               scoresRef,
               fs.orderBy("level", "desc"),
-              fs.limit(10)
+              fs.limit(1000)
             );
             snap = await fs.getDocs(qFallback);
           } else {
@@ -2035,11 +2087,11 @@
       });
 
       // =========================================================
-      // GLOBAL TOP 10 LEADERBOARD (Cloud Firestore + Local Cache)
+      // GLOBAL TOP 1000 LEADERBOARD (Cloud Firestore + Local Cache)
       // =========================================================
       const LB_STORAGE_KEY = "glitch2027_lb_v1";
-      const LB_MAX_ENTRIES = 10;
-      const LB_TIMEOUT_MS = 5000;
+      const LB_MAX_ENTRIES = 1000;
+      const LB_TIMEOUT_MS = 8000;
       let pendingSubmit = Promise.resolve();
 
       function withTimeout(promise, ms) {
@@ -2109,7 +2161,7 @@
         try {
           const fsBridge = window.__glitchFirestore;
           if (fsBridge) {
-            const rows = await withTimeout(fsBridge.fetchTop10(), LB_TIMEOUT_MS);
+            const rows = await withTimeout(fsBridge.fetchTop1000(), LB_TIMEOUT_MS);
             if (Array.isArray(rows)) {
               return { mode: "live", entries: normalizeEntries(rows) };
             }
@@ -2215,7 +2267,7 @@
           handleEndScoreSubmit(false);
         }
         leaderboardModal.classList.add("active");
-        lbStatus.textContent = "SYNCING TOP 10...";
+        lbStatus.textContent = "SYNCING TOP 1000...";
         lbStatus.classList.remove("live");
         lbList.innerHTML = '<div class="lb-empty">Fetching leaderboard...</div>';
         await pendingSubmit.catch(() => {});
