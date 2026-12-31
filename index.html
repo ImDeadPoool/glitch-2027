@@ -756,49 +756,69 @@
       letter-spacing: 0.08em;
     }
 
-    .stats-grid {
+    .end-score-bar {
       width: 100%;
       display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 10px;
-    }
-
-    .stat-box {
-      padding: 10px 8px;
+      grid-template-columns: auto 1fr 1fr;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 10px;
       border-radius: 12px;
       background: rgba(7, 7, 13, 0.78);
       border: 1px solid rgba(255, 255, 255, 0.08);
     }
 
-    .stat-val {
-      font-family: var(--font-mono);
-      font-size: clamp(1.4rem, 5.8vw, 1.85rem);
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      line-height: 1.1;
+    .end-score-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
     }
 
-    .stat-val.gold { color: var(--gold); }
-    .stat-val.cyan { color: var(--cyan); }
-
-    .stat-lbl {
-      margin-top: 3px;
-      font-family: var(--font-mono);
-      font-size: 0.66rem;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      text-transform: uppercase;
+    .end-score-item .stat-val {
+      font-size: 1.15rem;
     }
 
-    .fun-fact {
+    .end-score-item .stat-lbl {
+      font-size: 0.56rem;
+      margin-top: 2px;
+    }
+
+    .end-story-canvas {
+      max-width: 100%;
+      max-height: 30dvh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 212, 71, 0.45);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      display: block;
+    }
+
+    .end-share-row {
       width: 100%;
-      padding: 7px 10px;
-      border-radius: 10px;
-      background: rgba(255, 212, 71, 0.07);
-      border: 1px solid rgba(255, 212, 71, 0.24);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+    }
+
+    .btn-video-pill {
+      width: auto;
+      min-width: 96px;
+      height: 44px;
+      padding: 0 12px;
+      font-size: 0.78rem;
       color: var(--gold);
+      background: rgba(255, 212, 71, 0.1);
+      border: 1px solid rgba(255, 212, 71, 0.45);
+      white-space: nowrap;
+    }
+
+    .end-actions-row .btn-primary {
+      height: 44px;
+      font-size: 0.88rem;
+      margin-bottom: 0;
+      box-shadow: 0 0 18px var(--gold-glow);
     }
 
     .end-submit-row {
@@ -1477,21 +1497,20 @@
     <!-- END SCREEN -->
     <main class="screen" id="screen-end">
       <section class="end-card">
-        <div class="rank-pill" id="end-rank">Stuck in 2026</div>
-        <p class="end-player" id="end-player">RUN COMPLETE</p>
-
-        <div class="stats-grid">
-          <div class="stat-box">
+        <div class="end-score-bar">
+          <div class="rank-pill" id="end-rank">2027 Warmup</div>
+          <div class="end-score-item">
             <div class="stat-val gold" id="end-level">1</div>
-            <div class="stat-lbl">LEVEL REACHED</div>
+            <div class="stat-lbl">LEVEL</div>
           </div>
-          <div class="stat-box">
+          <div class="end-score-item">
             <div class="stat-val cyan" id="end-time">20.00s</div>
-            <div class="stat-lbl">TOTAL TIME</div>
+            <div class="stat-lbl">TIME</div>
           </div>
         </div>
+        <p class="end-player" id="end-player" style="display:none;">RUN COMPLETE</p>
 
-        <div class="fun-fact">2027 is a prime number • Starts Friday</div>
+        <canvas id="end-story-canvas" class="end-story-canvas" width="540" height="960"></canvas>
 
         <form class="end-submit-row" id="end-submit-form" autocomplete="off">
           <input
@@ -1507,9 +1526,11 @@
 
         <div class="end-actions">
           <button type="button" class="btn btn-gold-outline" id="btn-view-engraved" style="display:none;">VIEW #1 ENGRAVED CARD</button>
-          <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
+          <div class="end-share-row">
+            <button type="button" class="btn btn-cyan" id="btn-share">SHARE TO STORY</button>
+            <button type="button" class="btn btn-video-pill" id="btn-story-video">VIDEO</button>
+          </div>
           <div class="end-actions-row">
-            <button type="button" class="btn btn-outline" id="btn-story">9:16 CARD</button>
             <button type="button" class="btn btn-gold-outline" id="btn-leaderboard">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
@@ -1522,8 +1543,8 @@
               <span>TOP 1000</span>
               <span class="lb-live-tag">LIVE</span>
             </button>
+            <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
           </div>
-          <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
         </div>
       </section>
     </main>
@@ -1660,23 +1681,6 @@
         <button type="button" class="btn btn-gold-outline" id="btn-engraved-video">SAVE VIDEO</button>
       </div>
       <button type="button" class="btn btn-ghost" id="btn-engraved-close">DONE</button>
-    </div>
-  </div>
-
-  <!-- 9:16 STORY CARD ANIMATED PREVIEW & SHARE MODAL -->
-  <div class="modal-overlay" id="story-card-modal" role="dialog" aria-modal="true" aria-labelledby="story-modal-title">
-    <div class="engraved-modal-card">
-      <span class="claim-badge">✦ 2027 STORY CARD</span>
-      <h2 class="modal-title" id="story-modal-title">BYE 2026 → 2027</h2>
-      <div class="engraved-preview-wrap">
-        <canvas id="story-preview-canvas" class="card-preview-canvas" width="540" height="960"></canvas>
-      </div>
-      <button type="button" class="btn btn-cyan" id="btn-story-share">SHARE CARD + LINK</button>
-      <div class="end-actions-row">
-        <button type="button" class="btn btn-outline" id="btn-story-download">SAVE PNG</button>
-        <button type="button" class="btn btn-gold-outline" id="btn-story-video">SAVE VIDEO</button>
-      </div>
-      <button type="button" class="btn btn-ghost" id="btn-story-close">CLOSE</button>
     </div>
   </div>
 
@@ -1898,11 +1902,12 @@
       const endPlayer = document.getElementById("end-player");
       const endLevel = document.getElementById("end-level");
       const endTime = document.getElementById("end-time");
+      const endStoryCanvas = document.getElementById("end-story-canvas");
       const endSubmitForm = document.getElementById("end-submit-form");
       const endNameInput = document.getElementById("end-name-input");
       const btnSubmitScore = document.getElementById("btn-submit-score");
       const btnShare = document.getElementById("btn-share");
-      const btnStory = document.getElementById("btn-story");
+      const btnStoryVideo = document.getElementById("btn-story-video");
       const btnLeaderboard = document.getElementById("btn-leaderboard");
       const btnViewEngraved = document.getElementById("btn-view-engraved");
       const btnAgain = document.getElementById("btn-again");
@@ -1929,12 +1934,6 @@
       const btnEngravedShare = document.getElementById("btn-engraved-share");
       const btnEngravedVideo = document.getElementById("btn-engraved-video");
       const btnEngravedClose = document.getElementById("btn-engraved-close");
-      const storyCardModal = document.getElementById("story-card-modal");
-      const storyPreviewCanvas = document.getElementById("story-preview-canvas");
-      const btnStoryShare = document.getElementById("btn-story-share");
-      const btnStoryDownload = document.getElementById("btn-story-download");
-      const btnStoryVideo = document.getElementById("btn-story-video");
-      const btnStoryClose = document.getElementById("btn-story-close");
       const leaderboardModal = document.getElementById("leaderboard-modal");
       const lbStatus = document.getElementById("lb-status");
       const lbMyRank = document.getElementById("lb-my-rank");
@@ -2515,7 +2514,6 @@
         leaderboardModal.classList.remove("active");
         championClaimModal.classList.remove("active");
         engravedCardModal.classList.remove("active");
-        storyCardModal.classList.remove("active");
         stopCardAnimation();
         btnViewEngraved.style.display = "none";
         setScreen("game");
@@ -2601,6 +2599,7 @@
         }
 
         setScreen("end");
+        startCardAnimation(endStoryCanvas, drawStoryCardFrame, getStoryCardInfo);
 
         // Check if this run reached #1 on the leaderboard
         const top1 = await fetchCurrentTop1();
@@ -2879,12 +2878,13 @@
         if (e.key !== "Escape") return;
         if (leaderboardModal.classList.contains("active")) {
           leaderboardModal.classList.remove("active");
-        } else if (storyCardModal.classList.contains("active")) {
-          storyCardModal.classList.remove("active");
-          stopCardAnimation();
         } else if (engravedCardModal.classList.contains("active")) {
           engravedCardModal.classList.remove("active");
-          stopCardAnimation();
+          if (state.phase === "end") {
+            startCardAnimation(endStoryCanvas, drawStoryCardFrame, getStoryCardInfo);
+          } else {
+            stopCardAnimation();
+          }
         }
       });
 
@@ -2989,7 +2989,10 @@
         return { blob, file, fileName };
       }
 
-      async function shareWithPayloads(payloads, fallbackCard, fallbackUrl, fallbackText) {
+      async function shareWithPayloads(payloads, fallbackCard, fallbackUrl, openWhatsAppFallback) {
+        if (navigator.clipboard && navigator.clipboard.writeText && fallbackUrl) {
+          navigator.clipboard.writeText(fallbackUrl).catch(() => {});
+        }
         if (navigator.share) {
           for (const payload of payloads) {
             const canSend = !payload.files || (navigator.canShare && navigator.canShare(payload));
@@ -2998,9 +3001,9 @@
               await navigator.share(payload);
               if (!payload.files && fallbackCard) {
                 downloadBlob(fallbackCard.blob, fallbackCard.fileName);
-                showToast("Link shared & Story Card saved!");
+                showToast("Link shared & card saved!");
               } else {
-                showToast("Story Card & link shared!");
+                showToast("Shared! Link copied for story sticker.");
               }
               return true;
             } catch (err) {
@@ -3012,12 +3015,9 @@
         if (fallbackCard) {
           downloadBlob(fallbackCard.blob, fallbackCard.fileName);
         }
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(fallbackUrl).catch(() => {});
-        }
-        showToast(fallbackCard ? "Story Card saved & link copied!" : "Site link copied!");
-        if (fallbackText) {
-          const waUrl = `https://wa.me/?text=${encodeURIComponent(`${fallbackText}\n${fallbackUrl}`)}`;
+        showToast(fallbackCard ? "Card saved & link copied!" : "Link copied!");
+        if (openWhatsAppFallback && fallbackUrl) {
+          const waUrl = `https://wa.me/?text=${encodeURIComponent(fallbackUrl)}`;
           window.open(waUrl, "_blank", "noopener,noreferrer");
         }
         return false;
@@ -3026,31 +3026,25 @@
       btnShare.addEventListener("click", async () => {
         btnShare.disabled = true;
         try {
-          const { url, displayName, totalSec } = buildChallengeURL();
-          const text = `${displayName} reached Level ${state.level} in ${totalSec}s on MIDNIGHT 2027! Find the odd year faster:`;
           const card = await createStoryCardFile();
-
           const payloads = [];
           if (card) {
             payloads.push({
-              title: "MIDNIGHT 2027 Challenge",
-              text: `${text}\n${url}`,
-              url,
+              url: SITE_URL,
+              text: SITE_URL,
               files: [card.file]
             });
             payloads.push({
-              title: "MIDNIGHT 2027 Challenge",
-              text: `${text}\n${url}`,
+              text: SITE_URL,
               files: [card.file]
             });
           }
           payloads.push({
-            title: "MIDNIGHT 2027 Challenge",
-            text,
-            url
+            text: SITE_URL,
+            url: SITE_URL
           });
 
-          await shareWithPayloads(payloads, card, url, text);
+          await shareWithPayloads(payloads, card, SITE_URL, true);
         } finally {
           btnShare.disabled = false;
         }
@@ -3767,18 +3761,29 @@
           const fileName = `${filenameBase}.${ext}`;
           const file = new File([videoBlob], fileName, { type: videoBlob.type });
 
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(SITE_URL).catch(() => {});
+          }
           if (navigator.share && navigator.canShare && navigator.canShare({ files: [file] })) {
-            try {
-              await navigator.share({ title: "MIDNIGHT 2027 Animated Card", files: [file] });
-              showToast("Animated card shared!");
-              return;
-            } catch (err) {
-              if (err && err.name === "AbortError") return;
+            const videoPayloads = [
+              { url: SITE_URL, text: SITE_URL, files: [file] },
+              { text: SITE_URL, files: [file] },
+              { files: [file] }
+            ];
+            for (const vp of videoPayloads) {
+              if (!navigator.canShare(vp)) continue;
+              try {
+                await navigator.share(vp);
+                showToast("Video shared! Link copied for story.");
+                return;
+              } catch (err) {
+                if (err && err.name === "AbortError") return;
+              }
             }
           }
 
           downloadBlob(videoBlob, fileName);
-          showToast(`Animated ${ext.toUpperCase()} saved!`);
+          showToast(`Video saved & ${SITE_HOST} copied!`);
         } catch (_) {
           const fallbackBlob = await renderCardBlob(drawFn, 1080, H === 1280 ? 1920 : 1440, info);
           if (fallbackBlob) downloadBlob(fallbackBlob, `${filenameBase}.png`);
@@ -3907,12 +3912,11 @@
         }
         if (!activeEngravedBlob) return;
         const file = new File([activeEngravedBlob], activeEngravedFilename, { type: "image/png" });
-        const text = `I just claimed #1 on MIDNIGHT 2027! Verify at ${SITE_URL}`;
         const payloads = [
-          { title: "MIDNIGHT 2027 #1 Card", text, url: SITE_URL, files: [file] },
-          { title: "MIDNIGHT 2027 #1 Card", text, files: [file] }
+          { url: SITE_URL, text: SITE_URL, files: [file] },
+          { text: SITE_URL, files: [file] }
         ];
-        await shareWithPayloads(payloads, { blob: activeEngravedBlob, file, fileName: activeEngravedFilename }, SITE_URL, text);
+        await shareWithPayloads(payloads, { blob: activeEngravedBlob, file, fileName: activeEngravedFilename }, SITE_URL, false);
       });
 
       btnEngravedVideo.addEventListener("click", () => {
@@ -3929,7 +3933,11 @@
 
       btnEngravedClose.addEventListener("click", () => {
         engravedCardModal.classList.remove("active");
-        stopCardAnimation();
+        if (state.phase === "end") {
+          startCardAnimation(endStoryCanvas, drawStoryCardFrame, getStoryCardInfo);
+        } else {
+          stopCardAnimation();
+        }
       });
 
       // =========================================================
@@ -3948,7 +3956,6 @@
         reviveModal.classList.remove("active");
         championClaimModal.classList.remove("active");
         engravedCardModal.classList.remove("active");
-        storyCardModal.classList.remove("active");
         setScreen("winner");
 
         winnerMeta.textContent = "FETCHING OFFICIAL 2027 CHAMPION...";
@@ -3998,19 +4005,15 @@
       });
 
       btnWinnerShare.addEventListener("click", async () => {
-        const w = finalWinnerEntry;
-        const text = w
-          ? `OFFICIAL MIDNIGHT 2027 WINNER: ${w.name.toUpperCase()} (Level ${w.level}, ${(w.timeMs / 1000).toFixed(3)}s)! Verify at ${SITE_URL}`
-          : `MIDNIGHT 2027 Official Winner published at ${SITE_URL}`;
         if (finalWinnerBlob) {
           const file = new File([finalWinnerBlob], "midnight-2027-official-winner.png", { type: "image/png" });
           const payloads = [
-            { title: "Official 2027 Winner", text, url: SITE_URL, files: [file] },
-            { title: "Official 2027 Winner", text, files: [file] }
+            { url: SITE_URL, text: SITE_URL, files: [file] },
+            { text: SITE_URL, files: [file] }
           ];
-          await shareWithPayloads(payloads, { blob: finalWinnerBlob, file, fileName: "midnight-2027-official-winner.png" }, SITE_URL, text);
+          await shareWithPayloads(payloads, { blob: finalWinnerBlob, file, fileName: "midnight-2027-official-winner.png" }, SITE_URL, false);
         } else {
-          await shareWithPayloads([{ title: "Official 2027 Winner", text, url: SITE_URL }], null, SITE_URL, text);
+          await shareWithPayloads([{ text: SITE_URL, url: SITE_URL }], null, SITE_URL, false);
         }
       });
 
@@ -4037,7 +4040,7 @@
       updateEventCountdown();
 
       // =========================================================
-      // 9:16 STORY CARD MODAL (LIVE ANIMATED + PNG + VIDEO EXPORT)
+      // RESULTS STORY CARD INFO & VIDEO SHARE
       // =========================================================
       function getStoryCardInfo() {
         const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
@@ -4047,52 +4050,6 @@
           timeMs: Math.round(state.totalElapsedMs)
         };
       }
-
-      btnStory.addEventListener("click", () => {
-        storyCardModal.classList.add("active");
-        startCardAnimation(storyPreviewCanvas, drawStoryCardFrame, getStoryCardInfo);
-      });
-
-      btnStoryClose.addEventListener("click", () => {
-        storyCardModal.classList.remove("active");
-        stopCardAnimation();
-      });
-
-      storyCardModal.addEventListener("click", (e) => {
-        if (e.target === storyCardModal) {
-          storyCardModal.classList.remove("active");
-          stopCardAnimation();
-        }
-      });
-
-      btnStoryShare.addEventListener("click", async () => {
-        btnStoryShare.disabled = true;
-        try {
-          const card = await createStoryCardFile();
-          if (!card) {
-            showToast("Could not generate image");
-            return;
-          }
-          const siteLinkText = `Play MIDNIGHT 2027: ${SITE_URL}`;
-          const payloads = [
-            { title: "MIDNIGHT 2027 Story Card", text: siteLinkText, url: SITE_URL, files: [card.file] },
-            { title: "MIDNIGHT 2027 Story Card", text: siteLinkText, files: [card.file] }
-          ];
-          await shareWithPayloads(payloads, card, SITE_URL, null);
-        } finally {
-          btnStoryShare.disabled = false;
-        }
-      });
-
-      btnStoryDownload.addEventListener("click", async () => {
-        const card = await createStoryCardFile();
-        if (!card) return;
-        downloadBlob(card.blob, card.fileName);
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          navigator.clipboard.writeText(SITE_URL).catch(() => {});
-        }
-        showToast("PNG saved & 2027.247esports.in copied!");
-      });
 
       btnStoryVideo.addEventListener("click", () => {
         exportAnimatedCardVideo(
