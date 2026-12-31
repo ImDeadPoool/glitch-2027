@@ -3,16 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>GLITCH 2027 — Spot the Odd Year</title>
-  <meta name="description" content="Find the odd year before the midnight clock dies. 20 seconds, rising New Year glitches, zero mercy.">
+  <title>MIDNIGHT 2027 — New Year Challenge</title>
+  <meta name="description" content="Find the odd year before the midnight clock dies. 20 seconds, rising New Year waves, zero mercy.">
   <meta name="theme-color" content="#07070d">
 
   <!-- Open Graph / WhatsApp Preview Tags -->
-  <meta property="og:title" content="GLITCH 2027 — Spot the Odd Year">
+  <meta property="og:title" content="MIDNIGHT 2027 — New Year Challenge">
   <meta property="og:description" content="Find the odd year before the midnight clock dies. Can you beat my level?">
   <meta property="og:type" content="website">
+  <meta property="og:url" content="https://2027.247esports.in/">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="GLITCH 2027 — Spot the Odd Year">
+  <meta name="twitter:title" content="MIDNIGHT 2027 — New Year Challenge">
   <meta name="twitter:description" content="Find the odd year before the midnight clock dies.">
 
   <style>
@@ -241,9 +242,9 @@
     .game-title {
       margin: 0;
       font-family: var(--font-mono);
-      font-size: clamp(2.1rem, 9vw, 3rem);
+      font-size: clamp(1.8rem, 7.6vw, 2.75rem);
       font-weight: 900;
-      letter-spacing: 0.06em;
+      letter-spacing: 0.05em;
       line-height: 1;
       color: var(--text);
       text-shadow:
@@ -1121,7 +1122,7 @@
     <header class="topbar">
       <div class="brand-chip">
         <span class="brand-dot" aria-hidden="true"></span>
-        <span>GLITCH // 2027</span>
+        <span>MIDNIGHT // 2027</span>
       </div>
       <button type="button" class="mute-btn" id="mute-btn" aria-label="Toggle Sound" title="Toggle Sound">
         <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -1143,8 +1144,8 @@
         <div class="challenge-banner" id="challenge-banner" role="status"></div>
 
         <div class="title-wrap">
-          <span class="year-badge">NEW YEAR PROTOCOL</span>
-          <h1 class="game-title">GLITCH <span>2027</span></h1>
+          <span class="year-badge">NEW YEAR CHALLENGE</span>
+          <h1 class="game-title">MIDNIGHT <span>2027</span></h1>
         </div>
 
         <p class="hook-line">Find the odd year before the midnight clock dies</p>
@@ -1752,9 +1753,9 @@
       function getRankTitle(level) {
         if (level <= 2) return "Stuck in 2026";
         if (level <= 4) return "Clock Watcher";
-        if (level <= 6) return "Glitch Hunter";
+        if (level <= 6) return "Year Spotter";
         if (level <= 9) return "Midnight Sniper";
-        if (level <= 12) return "Quantum Eagle";
+        if (level <= 12) return "New Year Legend";
         return "Prime Time Traveler";
       }
 
@@ -2348,14 +2349,17 @@
       });
 
       // =========================================================
-      // CHALLENGE FRIENDS (Story Card + Link)
+      // CHALLENGE FRIENDS (Story Card + Site Link)
       // =========================================================
+      const SITE_HOST = "2027.247esports.in";
+      const SITE_URL = "https://2027.247esports.in";
+
       function buildChallengeURL() {
         const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
         const displayName = (activeName || "A Challenger").slice(0, 12);
         const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
         const base = window.location.protocol === "file:"
-          ? "https://glitch2027.game/"
+          ? `${SITE_URL}/`
           : `${window.location.origin}${window.location.pathname}`;
         const url = new URL(base);
         url.searchParams.set("c", displayName);
@@ -2382,66 +2386,73 @@
       async function createStoryCardFile() {
         const blob = await generateStoryCard();
         if (!blob) return null;
-        const fileName = `glitch-2027-lvl${state.level}.png`;
+        const fileName = `midnight-2027-lvl${state.level}.png`;
         const file = new File([blob], fileName, { type: "image/png" });
         return { blob, file, fileName };
+      }
+
+      async function shareWithPayloads(payloads, fallbackCard, fallbackUrl, fallbackText) {
+        if (navigator.share) {
+          for (const payload of payloads) {
+            const canSend = !payload.files || (navigator.canShare && navigator.canShare(payload));
+            if (!canSend) continue;
+            try {
+              await navigator.share(payload);
+              if (!payload.files && fallbackCard) {
+                downloadBlob(fallbackCard.blob, fallbackCard.fileName);
+                showToast("Link shared & Story Card saved!");
+              } else {
+                showToast("Story Card & link shared!");
+              }
+              return true;
+            } catch (err) {
+              if (err && err.name === "AbortError") return true;
+            }
+          }
+        }
+
+        if (fallbackCard) {
+          downloadBlob(fallbackCard.blob, fallbackCard.fileName);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(fallbackUrl).catch(() => {});
+        }
+        showToast(fallbackCard ? "Story Card saved & link copied!" : "Site link copied!");
+        if (fallbackText) {
+          const waUrl = `https://wa.me/?text=${encodeURIComponent(`${fallbackText}\n${fallbackUrl}`)}`;
+          window.open(waUrl, "_blank", "noopener,noreferrer");
+        }
+        return false;
       }
 
       btnShare.addEventListener("click", async () => {
         btnShare.disabled = true;
         try {
           const { url, displayName, totalSec } = buildChallengeURL();
-          const text = `${displayName} reached Level ${state.level} in ${totalSec}s on GLITCH 2027! Crack the midnight countdown faster:`;
+          const text = `${displayName} reached Level ${state.level} in ${totalSec}s on MIDNIGHT 2027! Find the odd year faster:`;
           const card = await createStoryCardFile();
 
-          if (navigator.share) {
-            const payloads = [];
-            if (card) {
-              payloads.push({
-                title: "GLITCH 2027 Challenge",
-                text: `${text}\n${url}`,
-                url,
-                files: [card.file]
-              });
-              payloads.push({
-                title: "GLITCH 2027 Challenge",
-                text: `${text} ${url}`,
-                files: [card.file]
-              });
-            }
-            payloads.push({
-              title: "GLITCH 2027 Challenge",
-              text,
-              url
-            });
-
-            for (const payload of payloads) {
-              const canSend = !payload.files || (navigator.canShare && navigator.canShare(payload));
-              if (!canSend) continue;
-              try {
-                await navigator.share(payload);
-                if (!payload.files && card) {
-                  downloadBlob(card.blob, card.fileName);
-                  showToast("Link shared & Story Card saved!");
-                } else {
-                  showToast("Challenge & Story Card shared!");
-                }
-                return;
-              } catch (err) {
-                if (err && err.name === "AbortError") return;
-              }
-            }
-          }
-
+          const payloads = [];
           if (card) {
-            downloadBlob(card.blob, card.fileName);
+            payloads.push({
+              title: "MIDNIGHT 2027 Challenge",
+              text: `${text}\n${url}`,
+              url,
+              files: [card.file]
+            });
+            payloads.push({
+              title: "MIDNIGHT 2027 Challenge",
+              text: `${text}\n${url}`,
+              files: [card.file]
+            });
           }
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(url).catch(() => {});
-          }
-          showToast(card ? "Story Card saved & link copied!" : "Challenge link copied!");
-          const waUrl = `https://wa.me/?text=${encodeURIComponent(`${text} ${url}`)}`;
-          window.open(waUrl, "_blank", "noopener,noreferrer");
+          payloads.push({
+            title: "MIDNIGHT 2027 Challenge",
+            text,
+            url
+          });
+
+          await shareWithPayloads(payloads, card, url, text);
         } finally {
           btnShare.disabled = false;
         }
@@ -2522,16 +2533,16 @@
         ctx.textAlign = "center";
         ctx.fillStyle = "#00f0ff";
         ctx.font = '700 32px Consolas, Menlo, "Courier New", monospace';
-        ctx.fillText("NEW YEAR COUNTDOWN // VERIFIED", W / 2, 220);
+        ctx.fillText("NEW YEAR CHALLENGE // VERIFIED", W / 2, 220);
 
         ctx.save();
-        ctx.font = '900 112px Consolas, Menlo, "Courier New", monospace';
+        ctx.font = '900 96px Consolas, Menlo, "Courier New", monospace';
         ctx.fillStyle = "#00f0ff";
-        ctx.fillText("GLITCH 2027", W / 2 - 5, 345);
+        ctx.fillText("MIDNIGHT 2027", W / 2 - 5, 345);
         ctx.fillStyle = "#ffd447";
-        ctx.fillText("GLITCH 2027", W / 2 + 5, 345);
+        ctx.fillText("MIDNIGHT 2027", W / 2 + 5, 345);
         ctx.fillStyle = "#f3f6ff";
-        ctx.fillText("GLITCH 2027", W / 2, 345);
+        ctx.fillText("MIDNIGHT 2027", W / 2, 345);
         ctx.restore();
 
         // Player name
@@ -2607,7 +2618,7 @@
         ctx.font = '800 44px Consolas, Menlo, "Courier New", monospace';
         ctx.fillText("CAN YOU BEAT THIS SCORE?", W / 2, 1660);
 
-        const host = window.location.host || "glitch2027.game";
+        const host = SITE_HOST;
         ctx.fillStyle = "#00f0ff";
         ctx.font = '700 34px Consolas, Menlo, "Courier New", monospace';
         ctx.fillText(host, W / 2, 1755);
@@ -2626,21 +2637,39 @@
             return;
           }
 
-          if (navigator.canShare && navigator.canShare({ files: [card.file] })) {
-            try {
-              await navigator.share({
-                title: "GLITCH 2027 Story Card",
-                files: [card.file]
-              });
-              showToast("Story Card shared!");
-              return;
-            } catch (err) {
-              if (err && err.name === "AbortError") return;
+          const siteLinkText = `Play MIDNIGHT 2027: ${SITE_URL}`;
+          const payloads = [
+            {
+              title: "MIDNIGHT 2027 Story Card",
+              text: siteLinkText,
+              url: SITE_URL,
+              files: [card.file]
+            },
+            {
+              title: "MIDNIGHT 2027 Story Card",
+              text: siteLinkText,
+              files: [card.file]
+            }
+          ];
+
+          if (navigator.share) {
+            for (const payload of payloads) {
+              if (!navigator.canShare || !navigator.canShare(payload)) continue;
+              try {
+                await navigator.share(payload);
+                showToast("Story Card & site link shared!");
+                return;
+              } catch (err) {
+                if (err && err.name === "AbortError") return;
+              }
             }
           }
 
           downloadBlob(card.blob, card.fileName);
-          showToast("9:16 Story Card downloaded!");
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(SITE_URL).catch(() => {});
+          }
+          showToast("Card saved & 2027.247esports.in copied!");
         } finally {
           btnStory.disabled = false;
         }
