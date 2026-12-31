@@ -689,8 +689,8 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
-      gap: clamp(9px, 1.7dvh, 13px);
-      padding: clamp(14px, 2.2dvh, 20px) 16px;
+      gap: clamp(7px, 1.4dvh, 11px);
+      padding: clamp(12px, 1.8dvh, 18px) 15px;
       border-radius: 20px;
       background: linear-gradient(165deg, rgba(17, 20, 36, 0.94), rgba(8, 9, 16, 0.98));
       border: 1px solid rgba(0, 240, 255, 0.28);
@@ -754,13 +754,68 @@
 
     .fun-fact {
       width: 100%;
-      padding: 8px 10px;
+      padding: 7px 10px;
       border-radius: 10px;
       background: rgba(255, 212, 71, 0.07);
       border: 1px solid rgba(255, 212, 71, 0.24);
       font-family: var(--font-mono);
-      font-size: 0.73rem;
+      font-size: 0.72rem;
       color: var(--gold);
+    }
+
+    .end-submit-row {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .end-name-input {
+      width: 100%;
+      height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid rgba(0, 240, 255, 0.28);
+      background: rgba(7, 7, 13, 0.88);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      outline: none;
+      user-select: text;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    .end-name-input::placeholder {
+      color: rgba(138, 148, 184, 0.5);
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+
+    .end-name-input:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15);
+    }
+
+    .btn-submit-score {
+      width: auto;
+      min-width: 92px;
+      height: 40px;
+      padding: 0 14px;
+      border-radius: 11px;
+      font-size: 0.76rem;
+      color: #07070d;
+      background: linear-gradient(135deg, var(--gold), #ffbe0b);
+      box-shadow: 0 0 14px rgba(255, 212, 71, 0.25);
+    }
+
+    .btn-submit-score.saved {
+      background: rgba(0, 240, 255, 0.15);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.45);
+      box-shadow: none;
     }
 
     .end-actions {
@@ -1139,6 +1194,18 @@
 
         <div class="fun-fact">2027 is a prime number • Starts Friday</div>
 
+        <form class="end-submit-row" id="end-submit-form" autocomplete="off">
+          <input
+            type="text"
+            id="end-name-input"
+            class="end-name-input"
+            maxlength="12"
+            placeholder="NAME FOR TOP 999..."
+            aria-label="Your name for leaderboard"
+          >
+          <button type="submit" class="btn btn-submit-score" id="btn-submit-score">SUBMIT</button>
+        </form>
+
         <div class="end-actions">
           <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
           <div class="end-actions-row">
@@ -1261,6 +1328,9 @@
       const endPlayer = document.getElementById("end-player");
       const endLevel = document.getElementById("end-level");
       const endTime = document.getElementById("end-time");
+      const endSubmitForm = document.getElementById("end-submit-form");
+      const endNameInput = document.getElementById("end-name-input");
+      const btnSubmitScore = document.getElementById("btn-submit-score");
       const btnShare = document.getElementById("btn-share");
       const btnStory = document.getElementById("btn-story");
       const btnLeaderboard = document.getElementById("btn-leaderboard");
@@ -1292,7 +1362,8 @@
         playerName: "",
         sequence: [],
         seqIndex: 0,
-        lastRunId: ""
+        lastRunId: "",
+        scoreSubmitted: false
       };
 
       // Restore name & mute preference
@@ -1788,6 +1859,7 @@
         state.revivePending = false;
         state.lockedInput = false;
         state.lastTickSecond = null;
+        state.scoreSubmitted = false;
         state.phase = "playing";
 
         reviveModal.classList.remove("active");
@@ -1799,6 +1871,26 @@
         cancelAnimationFrame(state.rafId);
         state.lastFrameTs = performance.now();
         state.rafId = requestAnimationFrame(gameTick);
+      }
+
+      function updateSubmitButtonUI(label, isSaved) {
+        btnSubmitScore.textContent = label;
+        btnSubmitScore.classList.toggle("saved", isSaved);
+      }
+
+      function syncPlayerName(name) {
+        const clean = name.trim().slice(0, 12);
+        state.playerName = clean;
+        nameInput.value = clean;
+        endNameInput.value = clean;
+        endPlayer.textContent = clean
+          ? `${clean.toUpperCase()} // RUN COMPLETE`
+          : "RUN COMPLETE";
+        try {
+          if (clean) localStorage.setItem("glitch2027_name", clean);
+          else localStorage.removeItem("glitch2027_name");
+        } catch (_) {}
+        return clean;
       }
 
       function finishRun() {
@@ -1815,14 +1907,65 @@
         endLevel.textContent = String(state.level);
         endTime.textContent = `${totalSec}s`;
 
+        state.lastRunId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        endNameInput.value = state.playerName;
+
         setScreen("end");
+
+        if (state.playerName) {
+          state.scoreSubmitted = true;
+          updateSubmitButtonUI("SAVED ✓", true);
+          pendingSubmit = submitScore({
+            id: state.lastRunId,
+            name: state.playerName,
+            level: state.level,
+            timeMs: Math.round(state.totalElapsedMs)
+          });
+        } else {
+          state.scoreSubmitted = false;
+          updateSubmitButtonUI("SUBMIT", false);
+        }
+      }
+
+      endNameInput.addEventListener("input", () => {
+        const typed = endNameInput.value.trim().slice(0, 12);
+        if (state.scoreSubmitted && typed !== state.playerName) {
+          updateSubmitButtonUI("UPDATE", false);
+        } else if (state.scoreSubmitted && typed === state.playerName && typed !== "") {
+          updateSubmitButtonUI("SAVED ✓", true);
+        } else {
+          updateSubmitButtonUI("SUBMIT", false);
+        }
+      });
+
+      function handleEndScoreSubmit(showFeedback) {
+        const typed = endNameInput.value.trim().slice(0, 12);
+        if (!typed) {
+          if (showFeedback) {
+            showToast("Enter your name first!");
+            endNameInput.focus();
+          }
+          return false;
+        }
+        syncPlayerName(typed);
+        state.scoreSubmitted = true;
+        updateSubmitButtonUI("SAVED ✓", true);
         pendingSubmit = submitScore({
-          id: state.lastRunId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-          name: (state.playerName || "ANON").slice(0, 12),
+          id: state.lastRunId,
+          name: typed,
           level: state.level,
           timeMs: Math.round(state.totalElapsedMs)
         });
+        if (showFeedback) {
+          showToast(`Submitted as ${typed}!`);
+        }
+        return true;
       }
+
+      endSubmitForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        handleEndScoreSubmit(true);
+      });
 
       // =========================================================
       // GLOBAL TOP 999 LEADERBOARD (Remote REST + Local Fallback)
@@ -1886,7 +2029,7 @@
       }
 
       async function submitScore(entry) {
-        const local = readLocalBoard();
+        const local = readLocalBoard().filter((item) => !entry.id || item.id !== entry.id);
         local.push(entry);
         writeLocalBoard(normalizeEntries(local));
 
@@ -2060,6 +2203,10 @@
       }
 
       async function openLeaderboard() {
+        const typed = endNameInput.value.trim().slice(0, 12);
+        if (typed && (!state.scoreSubmitted || typed !== state.playerName)) {
+          handleEndScoreSubmit(false);
+        }
         leaderboardModal.classList.add("active");
         lbStatus.textContent = "SYNCING TOP 999...";
         lbStatus.classList.remove("live");
@@ -2145,7 +2292,8 @@
       // CHALLENGE FRIENDS (Story Card + Link)
       // =========================================================
       function buildChallengeURL() {
-        const displayName = (state.playerName || "A Challenger").slice(0, 12);
+        const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
+        const displayName = (activeName || "A Challenger").slice(0, 12);
         const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
         const base = window.location.protocol === "file:"
           ? "https://glitch2027.game/"
@@ -2327,7 +2475,9 @@
         ctx.fillText("GLITCH 2027", W / 2, 345);
         ctx.restore();
 
-        const playerLabel = (state.playerName || "CHALLENGER").toUpperCase();
+        // Player name
+        const activeName = (state.phase === "end" ? endNameInput.value.trim() : "") || state.playerName;
+        const playerLabel = (activeName || "CHALLENGER").toUpperCase();
         ctx.fillStyle = "#8a94b8";
         ctx.font = '700 36px Consolas, Menlo, "Courier New", monospace';
         ctx.fillText(`AGENT: ${playerLabel}`, W / 2, 435);
