@@ -3,17 +3,17 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-  <title>GLITCH 2027 — Midnight Countdown Puzzle</title>
-  <meta name="description" content="Crack the scrambled New Year countdown before the midnight clock dies. Fast mobile puzzle for 2027.">
+  <title>GLITCH 2027 — Spot the Odd Year</title>
+  <meta name="description" content="Find the odd year before the midnight clock dies. 20 seconds, rising New Year glitches, zero mercy.">
   <meta name="theme-color" content="#07070d">
 
   <!-- Open Graph / WhatsApp Preview Tags -->
-  <meta property="og:title" content="GLITCH 2027 — Midnight Countdown Puzzle">
-  <meta property="og:description" content="Crack the scrambled New Year countdown before the midnight clock dies. Can you beat my level?">
+  <meta property="og:title" content="GLITCH 2027 — Spot the Odd Year">
+  <meta property="og:description" content="Find the odd year before the midnight clock dies. Can you beat my level?">
   <meta property="og:type" content="website">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="GLITCH 2027 — Midnight Countdown Puzzle">
-  <meta name="twitter:description" content="Crack the scrambled New Year countdown before the midnight clock dies.">
+  <meta name="twitter:title" content="GLITCH 2027 — Spot the Odd Year">
+  <meta name="twitter:description" content="Find the odd year before the midnight clock dies.">
 
   <style>
     :root {
@@ -506,43 +506,23 @@
       flex-shrink: 0;
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: center;
+      gap: 8px;
       padding: 8px 14px;
       border-radius: 12px;
       background: rgba(0, 240, 255, 0.07);
       border: 1px solid rgba(0, 240, 255, 0.24);
       font-family: var(--font-mono);
-    }
-
-    .directive-mode {
-      font-size: clamp(0.74rem, 3vw, 0.85rem);
-      font-weight: 700;
+      font-size: clamp(0.84rem, 3.6vw, 0.98rem);
+      font-weight: 800;
       letter-spacing: 0.08em;
-      color: var(--cyan);
+      color: var(--text);
       text-transform: uppercase;
     }
 
-    .directive-next {
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      font-size: clamp(0.84rem, 3.5vw, 0.96rem);
-      font-weight: 800;
-      color: var(--muted);
-    }
-
-    .next-pill {
-      min-width: 34px;
-      padding: 2px 9px;
-      border-radius: 8px;
-      background: rgba(255, 212, 71, 0.16);
-      border: 1px solid rgba(255, 212, 71, 0.55);
+    .directive-bar .target-token {
       color: var(--gold);
-      text-align: center;
-      font-size: 1.05rem;
-      font-weight: 900;
-      font-variant-numeric: tabular-nums;
-      box-shadow: 0 0 12px rgba(255, 212, 71, 0.22);
+      text-shadow: 0 0 10px var(--gold-glow);
     }
 
     .board-stage {
@@ -569,6 +549,7 @@
     .grid-board[data-size="3"] { grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 9px; }
     .grid-board[data-size="4"] { grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(4, 1fr); gap: 8px; }
     .grid-board[data-size="5"] { grid-template-columns: repeat(5, 1fr); grid-template-rows: repeat(5, 1fr); gap: 6px; }
+    .grid-board[data-size="6"] { grid-template-columns: repeat(6, 1fr); grid-template-rows: repeat(6, 1fr); gap: 5px; }
 
     .tile {
       position: relative;
@@ -582,38 +563,28 @@
       font-family: var(--font-mono);
       font-variant-numeric: tabular-nums;
       font-weight: 800;
+      letter-spacing: 0.02em;
       cursor: pointer;
       padding: 0;
-      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s, opacity 0.12s;
+      overflow: hidden;
+      transition: transform 0.08s ease, background-color 0.12s, border-color 0.12s;
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
-    .grid-board[data-size="3"] .tile { font-size: clamp(1.7rem, 7.2vw, 2.3rem); }
-    .grid-board[data-size="4"] .tile { font-size: clamp(1.3rem, 5.4vw, 1.75rem); }
-    .grid-board[data-size="5"] .tile { font-size: clamp(1.05rem, 4.3vw, 1.4rem); border-radius: 10px; }
+    .grid-board[data-size="3"] .tile { font-size: clamp(1.35rem, 6vw, 1.95rem); }
+    .grid-board[data-size="4"] .tile { font-size: clamp(1.05rem, 4.6vw, 1.5rem); }
+    .grid-board[data-size="5"] .tile { font-size: clamp(0.86rem, 3.7vw, 1.18rem); border-radius: 9px; }
+    .grid-board[data-size="6"] .tile { font-size: clamp(0.74rem, 3.1vw, 0.98rem); border-radius: 8px; }
 
-    .tile:not(:disabled):active {
-      transform: scale(0.92);
+    .tile:active {
+      transform: scale(0.93);
     }
 
-    .tile.spacer {
-      background: var(--bg-tile-muted);
-      border-color: rgba(255, 255, 255, 0.04);
-      color: rgba(138, 148, 184, 0.2);
-      box-shadow: none;
-      cursor: default;
-      pointer-events: none;
-      font-size: 0.9rem !important;
-    }
-
-    .tile.cleared {
-      background: rgba(0, 240, 255, 0.14);
-      border-color: rgba(0, 240, 255, 0.45);
-      color: rgba(0, 240, 255, 0.45);
-      box-shadow: 0 0 12px rgba(0, 240, 255, 0.14);
-      cursor: default;
-      pointer-events: none;
-      transform: scale(0.95);
+    .tile.correct-flash {
+      background: rgba(0, 240, 255, 0.28) !important;
+      border-color: var(--cyan) !important;
+      color: var(--gold) !important;
+      box-shadow: 0 0 18px var(--cyan-glow);
     }
 
     .tile.wrong-flash {
@@ -1120,11 +1091,11 @@
         <div class="challenge-banner" id="challenge-banner" role="status"></div>
 
         <div class="title-wrap">
-          <span class="year-badge">NEW YEAR LOCK BREAKER</span>
+          <span class="year-badge">NEW YEAR PROTOCOL</span>
           <h1 class="game-title">GLITCH <span>2027</span></h1>
         </div>
 
-        <p class="hook-line">Crack the scrambled New Year countdown in order before midnight strikes zero</p>
+        <p class="hook-line">Find the odd year before the midnight clock dies</p>
 
         <div class="input-group">
           <label class="input-label" for="player-name">CALLSIGN (OPTIONAL)</label>
@@ -1141,8 +1112,8 @@
         <button type="button" class="btn btn-primary" id="btn-play">PLAY</button>
 
         <div class="rules-strip">
-          <span>CLEAR: <strong>+2.0s</strong></span>
-          <span>MISS: <strong>-1.5s</strong></span>
+          <span>CLOCK: <strong>20.000s</strong></span>
+          <span>MISS: <strong>-2.0s</strong></span>
           <span>REVIVE: <strong>1x (+5s)</strong></span>
         </div>
       </section>
@@ -1165,9 +1136,8 @@
         <div class="timer-bar-fill" id="timer-bar-fill"></div>
       </div>
 
-      <div class="directive-bar">
-        <span class="directive-mode" id="directive-mode">COUNTDOWN 3 → 1</span>
-        <span class="directive-next">NEXT <span class="next-pill" id="next-pill">3</span></span>
+      <div class="directive-bar" id="directive-bar">
+        FIND <span class="target-token">2027</span>
       </div>
 
       <div class="board-stage">
@@ -1399,9 +1369,7 @@
       }
 
       const INITIAL_TIME_MS = 20000;
-      const CLEAR_BONUS_MS = 2000;
-      const MAX_TIME_MS = 25000;
-      const PENALTY_MS = 1500;
+      const PENALTY_MS = 2000;
       const REVIVE_BONUS_MS = 5000;
 
       // DOM Elements
@@ -1420,8 +1388,7 @@
       const hudTimer = document.getElementById("hud-timer");
       const timeDeltaPop = document.getElementById("time-delta-pop");
       const timerBarFill = document.getElementById("timer-bar-fill");
-      const directiveMode = document.getElementById("directive-mode");
-      const nextPill = document.getElementById("next-pill");
+      const directiveBar = document.getElementById("directive-bar");
       const gridBoard = document.getElementById("grid-board");
 
       const reviveModal = document.getElementById("revive-modal");
@@ -1465,8 +1432,8 @@
         lockedInput: false,
         lastTickSecond: null,
         playerName: "",
-        sequence: [],
-        seqIndex: 0,
+        targetIndex: -1,
+        lastTargetIndex: -1,
         lastRunId: "",
         scoreSubmitted: false,
         remoteDocCreated: false
@@ -1509,7 +1476,6 @@
       // WEB AUDIO SYNTHESIZER (Zero external assets)
       // =========================================================
       let audioCtx = null;
-      const SCALE_NOTES = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
 
       function ensureAudio() {
         if (state.muted) return null;
@@ -1522,51 +1488,41 @@
         return audioCtx;
       }
 
-      function playStepSound(stepIdx, totalSteps) {
+      function playCorrectSound(level) {
         const ctx = ensureAudio();
         if (!ctx) return;
         const now = ctx.currentTime;
-        const notePos = Math.min(SCALE_NOTES.length - 1, Math.floor((stepIdx / Math.max(1, totalSteps - 1)) * (SCALE_NOTES.length - 1)));
-        const freq = SCALE_NOTES[notePos];
+        const baseFreq = Math.min(920, 440 + level * 28);
 
-        const osc = ctx.createOscillator();
+        const osc1 = ctx.createOscillator();
+        const osc2 = ctx.createOscillator();
         const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(freq, now);
-        osc.frequency.exponentialRampToValueAtTime(freq * 1.12, now + 0.08);
+
+        osc1.type = "triangle";
+        osc2.type = "sine";
+
+        osc1.frequency.setValueAtTime(baseFreq, now);
+        osc1.frequency.exponentialRampToValueAtTime(baseFreq * 1.5, now + 0.11);
+
+        osc2.frequency.setValueAtTime(baseFreq * 1.25, now + 0.03);
+        osc2.frequency.exponentialRampToValueAtTime(baseFreq * 2, now + 0.14);
 
         gain.gain.setValueAtTime(0.001, now);
-        gain.gain.linearRampToValueAtTime(0.14, now + 0.012);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+        gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
 
-        osc.connect(gain);
+        osc1.connect(gain);
+        osc2.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.13);
+
+        osc1.start(now);
+        osc2.start(now + 0.02);
+        osc1.stop(now + 0.19);
+        osc2.stop(now + 0.19);
       }
 
       function playLevelClearSound() {
-        const ctx = ensureAudio();
-        if (!ctx) return;
-        const now = ctx.currentTime;
-        const chord = [523.25, 659.25, 783.99, 1046.5];
-
-        chord.forEach((freq, idx) => {
-          const t = now + idx * 0.035;
-          const osc = ctx.createOscillator();
-          const gain = ctx.createGain();
-          osc.type = "sine";
-          osc.frequency.setValueAtTime(freq, t);
-
-          gain.gain.setValueAtTime(0.001, t);
-          gain.gain.linearRampToValueAtTime(0.12, t + 0.015);
-          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.24);
-
-          osc.connect(gain);
-          gain.connect(ctx.destination);
-          osc.start(t);
-          osc.stop(t + 0.25);
-        });
+        playCorrectSound(state.level + 2);
       }
 
       function playWrongSound() {
@@ -1744,84 +1700,103 @@
       function getRankTitle(level) {
         if (level <= 2) return "Stuck in 2026";
         if (level <= 4) return "Clock Watcher";
-        if (level <= 6) return "Countdown Rookie";
+        if (level <= 6) return "Glitch Hunter";
         if (level <= 9) return "Midnight Sniper";
-        if (level <= 12) return "Ball Drop Legend";
+        if (level <= 12) return "Quantum Eagle";
         return "Prime Time Traveler";
       }
 
-      function shuffle(arr) {
-        for (let i = arr.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          const tmp = arr[i];
-          arr[i] = arr[j];
-          arr[j] = tmp;
-        }
-        return arr;
+      function randItem(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
       }
 
-      function getLevelSpec(level) {
-        if (level === 1) return { size: 3, count: 3, reverse: true };
-        if (level === 2) return { size: 3, count: 5, reverse: true };
-        if (level === 3) return { size: 3, count: 7, reverse: false };
-        if (level === 4) return { size: 3, count: 9, reverse: true };
-        if (level === 5) return { size: 4, count: 10, reverse: true };
-        if (level === 6) return { size: 4, count: 12, reverse: false };
-        if (level === 7) return { size: 4, count: 14, reverse: true };
-        if (level === 8) return { size: 4, count: 16, reverse: false };
-        const count = Math.min(22, 12 + (level - 9) * 2);
-        const reverse = level % 2 === 1;
-        return { size: 5, count, reverse };
-      }
-
+      // =========================================================
+      // LEVEL GENERATION ("Spot the Odd New Year")
+      // Pure digits only (zero 0/O ambiguity, zero decoy color tricks)
+      // =========================================================
       function buildLevel(level) {
-        const spec = getLevelSpec(level);
-        const totalCells = spec.size * spec.size;
+        let size = 3;
+        let directiveHTML = 'FIND <span class="target-token">2027</span>';
+        let targetText = "2027";
+        let getDecoyText = () => "2026";
+        let allowTilt = false;
+        let allowBoardHue = false;
 
-        // Build deterministic sequence
-        const seq = [];
-        if (spec.reverse) {
-          for (let n = spec.count; n >= 1; n--) seq.push(n);
+        if (level <= 2) {
+          // Levels 1-2: 3x3 (find 2027 among 2026)
+          size = 3;
+          targetText = "2027";
+          getDecoyText = () => "2026";
+          directiveHTML = 'FIND <span class="target-token">2027</span>';
+        } else if (level <= 4) {
+          // Levels 3-4: 4x4 (find 2026 among 2027)
+          size = 4;
+          targetText = "2026";
+          getDecoyText = () => "2027";
+          directiveHTML = 'FIND <span class="target-token">2026</span>';
+          allowTilt = level === 4;
+        } else if (level <= 6) {
+          // Levels 5-6: 5x5 (distinct year decoys, pure digits only)
+          size = 5;
+          targetText = "2027";
+          const yearDecoys = ["2026", "2072", "2021", "2025", "2028", "2207"];
+          getDecoyText = () => randItem(yearDecoys);
+          directiveHTML = 'FIND <span class="target-token">2027</span>';
+          allowTilt = level === 6;
         } else {
-          for (let n = 1; n <= spec.count; n++) seq.push(n);
+          // Levels 7+: 5x5 or 6x6 ("TAP THE ODD YEAR"), cohesive board hue shift
+          size = level >= 8 ? 6 : 5;
+          directiveHTML = 'TAP THE <span class="target-token">ODD YEAR</span>';
+          allowTilt = true;
+          allowBoardHue = true;
+
+          const yearPairs = [
+            { base: "2027", odd: "2072" },
+            { base: "2027", odd: "2026" },
+            { base: "2027", odd: "2021" },
+            { base: "2027", odd: "2207" },
+            { base: "2027", odd: "2017" },
+            { base: "2026", odd: "2027" },
+            { base: "2026", odd: "2062" },
+            { base: "2028", odd: "2027" },
+            { base: "2072", odd: "2027" }
+          ];
+          const chosen = randItem(yearPairs);
+          targetText = chosen.odd;
+          getDecoyText = () => chosen.base;
         }
-        state.sequence = seq;
-        state.seqIndex = 0;
 
-        // Place numbers + muted non-interactive spacers into shuffled grid slots
-        const slots = seq.slice();
-        while (slots.length < totalCells) slots.push(null);
-        shuffle(slots);
+        const total = size * size;
+        let tIdx = Math.floor(Math.random() * total);
+        if (total > 1 && tIdx === state.lastTargetIndex) {
+          tIdx = (tIdx + 1 + Math.floor(Math.random() * (total - 1))) % total;
+        }
+        state.targetIndex = tIdx;
+        state.lastTargetIndex = tIdx;
 
+        directiveBar.innerHTML = directiveHTML;
         hudLevel.textContent = String(level).padStart(2, "0");
-        directiveMode.textContent = spec.reverse
-          ? `COUNTDOWN ${spec.count} → 1`
-          : `COUNT UP 1 → ${spec.count}`;
-        nextPill.textContent = String(seq[0]);
-
-        gridBoard.setAttribute("data-size", String(spec.size));
+        gridBoard.setAttribute("data-size", String(size));
+        gridBoard.style.filter = allowBoardHue ? `hue-rotate(${((level - 7) * 28) % 360}deg)` : "";
         gridBoard.innerHTML = "";
 
         const fragment = document.createDocumentFragment();
 
-        for (let i = 0; i < totalCells; i++) {
-          const val = slots[i];
+        for (let i = 0; i < total; i++) {
+          const isTarget = i === tIdx;
           const btn = document.createElement("button");
           btn.type = "button";
+          btn.className = "tile";
+          btn.textContent = isTarget ? targetText : getDecoyText();
 
-          if (val === null) {
-            btn.className = "tile spacer";
-            btn.textContent = "··";
-            btn.disabled = true;
-            btn.setAttribute("aria-hidden", "true");
-            btn.tabIndex = -1;
-          } else {
-            btn.className = "tile";
-            btn.textContent = String(val);
-            btn.addEventListener("click", (e) => {
-              handleTileClick(val, btn, e);
-            });
+          if (allowTilt) {
+            const rot = ((Math.random() - 0.5) * 6).toFixed(1);
+            btn.style.transform = `rotate(${rot}deg)`;
           }
+
+          btn.addEventListener("click", (e) => {
+            handleTileClick(i, btn, e);
+          });
 
           fragment.appendChild(btn);
         }
@@ -1832,44 +1807,27 @@
       // =========================================================
       // GAMEPLAY LOOP & INTERACTIONS
       // =========================================================
-      function handleTileClick(value, tileEl, event) {
+      function handleTileClick(index, tileEl, event) {
         if (state.phase !== "playing" || state.lockedInput) return;
-        if (tileEl.disabled || tileEl.classList.contains("cleared")) return;
 
-        const expected = state.sequence[state.seqIndex];
+        if (index === state.targetIndex) {
+          state.lockedInput = true;
+          tileEl.classList.add("correct-flash");
+          playCorrectSound(state.level);
 
-        if (value === expected) {
-          tileEl.classList.add("cleared");
-          tileEl.disabled = true;
-          playStepSound(state.seqIndex, state.sequence.length);
+          const rect = tileEl.getBoundingClientRect();
+          const cx = event.clientX || rect.left + rect.width / 2;
+          const cy = event.clientY || rect.top + rect.height / 2;
+          spawnConfetti(cx, cy);
 
-          state.seqIndex += 1;
-
-          if (state.seqIndex >= state.sequence.length) {
-            // Level cleared!
-            state.lockedInput = true;
-            playLevelClearSound();
-
-            const rect = tileEl.getBoundingClientRect();
-            const cx = event.clientX || rect.left + rect.width / 2;
-            const cy = event.clientY || rect.top + rect.height / 2;
-            spawnConfetti(cx, cy);
-
-            state.timeLeftMs = Math.min(MAX_TIME_MS, state.timeLeftMs + CLEAR_BONUS_MS);
-            renderTimer();
-            showTimeDelta("+2.0s", "bonus");
-
-            state.level += 1;
-            setTimeout(() => {
-              if (state.phase !== "playing") return;
-              state.lockedInput = false;
-              buildLevel(state.level);
-            }, 170);
-          } else {
-            nextPill.textContent = String(state.sequence[state.seqIndex]);
-          }
+          state.level += 1;
+          setTimeout(() => {
+            if (state.phase !== "playing") return;
+            state.lockedInput = false;
+            buildLevel(state.level);
+          }, 110);
         } else {
-          // Wrong number tapped
+          // Wrong year tapped
           tileEl.classList.remove("wrong-flash");
           void tileEl.offsetWidth;
           tileEl.classList.add("wrong-flash");
@@ -1884,7 +1842,7 @@
           void appShell.offsetWidth;
           appShell.classList.add("shake");
 
-          showTimeDelta("-1.5s", "penalty");
+          showTimeDelta("-2.0s", "penalty");
           state.timeLeftMs = Math.max(0, state.timeLeftMs - PENALTY_MS);
           renderTimer();
 
@@ -1965,6 +1923,7 @@
         state.revivePending = false;
         state.lockedInput = false;
         state.lastTickSecond = null;
+        state.lastTargetIndex = -1;
         state.scoreSubmitted = false;
         state.remoteDocCreated = false;
         state.phase = "playing";
