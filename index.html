@@ -1157,6 +1157,107 @@
       line-height: 1.5;
     }
 
+    /* CHAMPION CLAIM & ENGRAVED CARD MODALS + PUBLISHED WINNER SCREEN */
+    .claim-card,
+    .engraved-modal-card {
+      width: 100%;
+      max-width: 390px;
+      padding: 20px 18px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, #16182c, #080911);
+      border: 1.5px solid rgba(255, 212, 71, 0.72);
+      box-shadow: 0 0 42px rgba(255, 212, 71, 0.25);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      text-align: center;
+    }
+
+    .claim-badge {
+      align-self: center;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      color: #07070d;
+      background: linear-gradient(90deg, var(--gold), var(--cyan));
+    }
+
+    .claim-score-line {
+      font-family: var(--font-mono);
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin: 0;
+    }
+
+    .claim-hint {
+      margin: 0;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .claim-form {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      width: 100%;
+    }
+
+    .engraved-preview-wrap {
+      width: 100%;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .engraved-preview-img {
+      max-width: 100%;
+      max-height: 44dvh;
+      width: auto;
+      height: auto;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 212, 71, 0.55);
+      box-shadow: 0 0 28px rgba(255, 212, 71, 0.2);
+      object-fit: contain;
+    }
+
+    .winner-card {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: clamp(7px, 1.4dvh, 11px);
+      padding: clamp(12px, 2dvh, 18px) 15px;
+      border-radius: 20px;
+      background: linear-gradient(165deg, rgba(22, 24, 44, 0.96), rgba(7, 8, 15, 0.98));
+      border: 1.5px solid rgba(255, 212, 71, 0.65);
+      box-shadow: 0 0 40px rgba(255, 212, 71, 0.18);
+    }
+
+    .winner-preview-img {
+      max-width: 100%;
+      max-height: 36dvh;
+      width: auto;
+      height: auto;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 212, 71, 0.5);
+      box-shadow: 0 0 24px rgba(255, 212, 71, 0.18);
+      object-fit: contain;
+    }
+
+    .winner-meta {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--cyan);
+      line-height: 1.35;
+    }
+
     /* Toast feedback */
     .toast {
       position: fixed;
@@ -1235,7 +1336,7 @@
         <span>MIDNIGHT // 2027</span>
       </div>
       <div class="topbar-right">
-        <div class="event-pill" id="event-pill" title="Active only until 11:59 PM today">ENDS --:--:--</div>
+        <div class="event-pill" id="event-pill" title="Active only until 12:00 AM midnight">ENDS --:--:--</div>
         <button type="button" class="mute-btn" id="mute-btn" aria-label="Toggle Sound" title="Toggle Sound">
           <svg id="icon-sound-on" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
             <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
@@ -1264,8 +1365,8 @@
         <p class="hook-line">Find the odd year before the midnight clock dies</p>
 
         <div class="event-notice" id="event-notice" role="status">
-          <strong>ACTIVE ONLY TILL 11:59 PM TODAY</strong><br>
-          CLOSES IN <span class="event-clock" id="event-start-clock">--:--:--</span>
+          <strong>ACTIVE ONLY TILL 12:00 AM MIDNIGHT</strong><br>
+          WINNER PUBLISHED IN <span class="event-clock" id="event-start-clock">--:--:--</span>
         </div>
 
         <div class="input-group">
@@ -1349,6 +1450,7 @@
         </form>
 
         <div class="end-actions">
+          <button type="button" class="btn btn-gold-outline" id="btn-view-engraved" style="display:none;">VIEW #1 ENGRAVED CARD</button>
           <button type="button" class="btn btn-cyan" id="btn-share">CHALLENGE FRIENDS</button>
           <div class="end-actions-row">
             <button type="button" class="btn btn-outline" id="btn-story">9:16 CARD</button>
@@ -1366,6 +1468,24 @@
             </button>
           </div>
           <button type="button" class="btn btn-primary" id="btn-again">PLAY AGAIN</button>
+        </div>
+      </section>
+    </main>
+
+    <!-- PUBLISHED WINNER SCREEN (ACTIVE AT 12:00 AM JAN 1, 2027) -->
+    <main class="screen" id="screen-winner">
+      <section class="winner-card">
+        <span class="claim-badge">OFFICIAL 2027 CHAMPION</span>
+        <p class="winner-meta" id="winner-meta">LOADING OFFICIAL WINNER...</p>
+        <div class="engraved-preview-wrap">
+          <img id="winner-card-img" class="winner-preview-img" alt="Official 2027 Winner Engraved Card" style="display:none;">
+        </div>
+        <div class="end-actions">
+          <button type="button" class="btn btn-primary" id="btn-winner-download">DOWNLOAD WINNER CARD</button>
+          <div class="end-actions-row">
+            <button type="button" class="btn btn-cyan" id="btn-winner-share">SHARE PROOF</button>
+            <button type="button" class="btn btn-gold-outline" id="btn-winner-lb">TOP 1000</button>
+          </div>
         </div>
       </section>
     </main>
@@ -1429,6 +1549,52 @@
     </div>
   </div>
 
+  <!-- #1 LEADERBOARD CLAIM & UNIQUE PROOF WORD MODAL -->
+  <div class="modal-overlay" id="champion-claim-modal" role="dialog" aria-modal="true" aria-labelledby="claim-title">
+    <div class="claim-card">
+      <span class="claim-badge">👑 NEW #1 RECORD</span>
+      <h2 class="modal-title" id="claim-title">CLAIM FIRST PLACE</h2>
+      <p class="claim-score-line" id="claim-score-line">LEVEL 01 • 20.000s</p>
+      <p class="claim-hint">Enter a unique proof word to engrave onto your First Place Card. When we publish the winner at 12:00 AM, this word proves you're the real #1!</p>
+      <form class="claim-form" id="claim-form" autocomplete="off">
+        <input
+          type="text"
+          id="claim-name-input"
+          class="name-input"
+          maxlength="12"
+          placeholder="YOUR NAME..."
+          aria-label="Your name"
+          required
+        >
+        <input
+          type="text"
+          id="claim-word-input"
+          class="name-input"
+          maxlength="18"
+          placeholder="UNIQUE PROOF WORD..."
+          aria-label="Unique proof word"
+          required
+        >
+        <button type="submit" class="btn btn-primary" id="btn-claim-submit">ENGRAVE #1 CARD</button>
+      </form>
+      <button type="button" class="btn btn-ghost" id="btn-claim-skip">SKIP PROOF WORD</button>
+    </div>
+  </div>
+
+  <!-- ENGRAVED #1 CARD PREVIEW & DOWNLOAD MODAL -->
+  <div class="modal-overlay" id="engraved-card-modal" role="dialog" aria-modal="true" aria-labelledby="engraved-title">
+    <div class="engraved-modal-card">
+      <span class="claim-badge" id="engraved-badge">✦ CURRENT FIRST PLACE</span>
+      <h2 class="modal-title" id="engraved-title">YOUR ENGRAVED CARD</h2>
+      <div class="engraved-preview-wrap">
+        <img id="engraved-preview-img" class="engraved-preview-img" alt="Engraved First Place Card">
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-engraved-download">DOWNLOAD ENGRAVED CARD</button>
+      <button type="button" class="btn btn-cyan" id="btn-engraved-share">SHARE CARD</button>
+      <button type="button" class="btn btn-ghost" id="btn-engraved-close">DONE</button>
+    </div>
+  </div>
+
   <div class="toast" id="toast" role="status"></div>
 
   <script type="module">
@@ -1471,24 +1637,83 @@
 
           if (isUpdate) {
             try {
-              await fs.updateDoc(docRef, { name: entry.name });
+              const patch = { name: entry.name };
+              if (entry.proofWord) patch.proofWord = entry.proofWord;
+              await fs.updateDoc(docRef, patch);
               return true;
             } catch (err) {
               if (!err || err.code !== "not-found") return false;
             }
           }
 
-          await fs.setDoc(docRef, {
+          const payload = {
             id: entry.id,
             name: entry.name,
             level: entry.level,
             timeMs: entry.timeMs,
             createdAt: fs.serverTimestamp()
-          });
-          return true;
+          };
+          if (entry.proofWord) payload.proofWord = entry.proofWord;
+
+          try {
+            await fs.setDoc(docRef, payload);
+            return true;
+          } catch (err) {
+            if (entry.proofWord && err && err.code === "permission-denied") {
+              // Graceful fallback if Firestore rules haven't been updated for proofWord yet
+              delete payload.proofWord;
+              await fs.setDoc(docRef, payload);
+              return true;
+            }
+            return false;
+          }
         } catch (_) {
           return false;
         }
+      },
+
+      async fetchTop1() {
+        const client = await getFirestoreClient();
+        if (!client) return null;
+        const { db, fs } = client;
+        const scoresRef = fs.collection(db, "scores");
+        let snap;
+
+        try {
+          const q = fs.query(
+            scoresRef,
+            fs.orderBy("level", "desc"),
+            fs.orderBy("timeMs", "asc"),
+            fs.limit(1)
+          );
+          snap = await fs.getDocs(q);
+        } catch (err) {
+          if (err && err.code === "failed-precondition") {
+            const qFallback = fs.query(
+              scoresRef,
+              fs.orderBy("level", "desc"),
+              fs.limit(10)
+            );
+            snap = await fs.getDocs(qFallback);
+          } else {
+            throw err;
+          }
+        }
+
+        const rows = [];
+        snap.forEach((docSnap) => {
+          const d = docSnap.data();
+          if (d) {
+            rows.push({
+              id: d.id || docSnap.id,
+              name: d.name,
+              level: d.level,
+              timeMs: d.timeMs,
+              proofWord: d.proofWord || ""
+            });
+          }
+        });
+        return rows;
       },
 
       async fetchTop1000() {
@@ -1527,7 +1752,8 @@
               id: d.id || docSnap.id,
               name: d.name,
               level: d.level,
-              timeMs: d.timeMs
+              timeMs: d.timeMs,
+              proofWord: d.proofWord || ""
             });
           }
         });
@@ -1593,7 +1819,28 @@
       const btnShare = document.getElementById("btn-share");
       const btnStory = document.getElementById("btn-story");
       const btnLeaderboard = document.getElementById("btn-leaderboard");
+      const btnViewEngraved = document.getElementById("btn-view-engraved");
       const btnAgain = document.getElementById("btn-again");
+      const screenWinner = document.getElementById("screen-winner");
+      const winnerMeta = document.getElementById("winner-meta");
+      const winnerCardImg = document.getElementById("winner-card-img");
+      const btnWinnerDownload = document.getElementById("btn-winner-download");
+      const btnWinnerShare = document.getElementById("btn-winner-share");
+      const btnWinnerLb = document.getElementById("btn-winner-lb");
+      const championClaimModal = document.getElementById("champion-claim-modal");
+      const claimScoreLine = document.getElementById("claim-score-line");
+      const claimForm = document.getElementById("claim-form");
+      const claimNameInput = document.getElementById("claim-name-input");
+      const claimWordInput = document.getElementById("claim-word-input");
+      const btnClaimSubmit = document.getElementById("btn-claim-submit");
+      const btnClaimSkip = document.getElementById("btn-claim-skip");
+      const engravedCardModal = document.getElementById("engraved-card-modal");
+      const engravedBadge = document.getElementById("engraved-badge");
+      const engravedTitle = document.getElementById("engraved-title");
+      const engravedPreviewImg = document.getElementById("engraved-preview-img");
+      const btnEngravedDownload = document.getElementById("btn-engraved-download");
+      const btnEngravedShare = document.getElementById("btn-engraved-share");
+      const btnEngravedClose = document.getElementById("btn-engraved-close");
       const leaderboardModal = document.getElementById("leaderboard-modal");
       const lbStatus = document.getElementById("lb-status");
       const lbMyRank = document.getElementById("lb-my-rank");
@@ -1623,7 +1870,9 @@
         lastTargetIndex: -1,
         lastRunId: "",
         scoreSubmitted: false,
-        remoteDocCreated: false
+        remoteDocCreated: false,
+        claimedEntry: null,
+        winnerPublished: false
       };
 
       // Restore name & mute preference
@@ -1660,9 +1909,9 @@
       })();
 
       // =========================================================
-      // EVENT DEADLINE COUNTDOWN (Active only till 11:59 PM Dec 31, 2026)
+      // EVENT DEADLINE COUNTDOWN (Active only till 12:00 AM Jan 1, 2027)
       // =========================================================
-      const EVENT_END_TS = new Date(2026, 11, 31, 23, 59, 0, 0).getTime();
+      const EVENT_END_TS = new Date(2027, 0, 1, 0, 0, 0, 0).getTime();
 
       function isEventExpired() {
         return Date.now() >= EVENT_END_TS;
@@ -1679,26 +1928,30 @@
       function updateEventCountdown() {
         const remaining = EVENT_END_TS - Date.now();
         if (remaining <= 0) {
-          eventPill.textContent = "CLOSED";
+          eventPill.textContent = "ENDED";
           eventPill.classList.add("closed");
           eventNotice.classList.add("closed");
-          eventNotice.innerHTML = '<strong>EVENT ENDED AT 11:59 PM</strong><br>FINAL STATUS: <span class="event-clock">00:00:00</span>';
+          eventNotice.innerHTML = '<strong>EVENT ENDED AT 12:00 AM</strong><br>FINAL STATUS: <span class="event-clock">00:00:00</span>';
           btnPlay.disabled = true;
           btnPlay.textContent = "EVENT ENDED";
           btnStartLb.style.display = "";
           btnAgain.disabled = true;
           btnAgain.textContent = "EVENT ENDED";
+          btnRevive.disabled = true;
+          if (!state.winnerPublished) {
+            state.winnerPublished = true;
+            publishFinalWinner();
+          }
           return;
         }
 
         const formatted = formatHMS(remaining);
-        eventPill.textContent = `11:59 • ${formatted}`;
+        eventPill.textContent = `12:00 • ${formatted}`;
         eventPill.classList.remove("closed");
         eventNotice.classList.remove("closed");
         eventStartClock.textContent = formatted;
       }
 
-      updateEventCountdown();
       setInterval(updateEventCountdown, 1000);
       btnStartLb.addEventListener("click", openLeaderboard);
 
@@ -1925,6 +2178,7 @@
         screenStart.classList.toggle("active", target === "start");
         screenGame.classList.toggle("active", target === "game");
         screenEnd.classList.toggle("active", target === "end");
+        screenWinner.classList.toggle("active", target === "winner");
       }
 
       function getRankTitle(level) {
@@ -2139,7 +2393,7 @@
 
       function startRun() {
         if (isEventExpired()) {
-          showToast("Event ended at 11:59 PM!");
+          showToast("Event ended at 12:00 AM!");
           return;
         }
         ensureAudio();
@@ -2160,10 +2414,14 @@
         state.lastTargetIndex = -1;
         state.scoreSubmitted = false;
         state.remoteDocCreated = false;
+        state.claimedEntry = null;
         state.phase = "playing";
 
         reviveModal.classList.remove("active");
         leaderboardModal.classList.remove("active");
+        championClaimModal.classList.remove("active");
+        engravedCardModal.classList.remove("active");
+        btnViewEngraved.style.display = "none";
         setScreen("game");
         buildLevel(1);
         renderTimer();
@@ -2193,12 +2451,37 @@
         return clean;
       }
 
-      function finishRun() {
+      function beatsTopEntry(myLevel, myTimeMs, topEntry) {
+        if (!topEntry) return true;
+        if (myLevel > topEntry.level) return true;
+        if (myLevel === topEntry.level && myTimeMs < topEntry.timeMs) return true;
+        return false;
+      }
+
+      async function fetchCurrentTop1() {
+        let top1 = readLocalBoard()[0] || null;
+        try {
+          const fsBridge = window.__glitchFirestore;
+          if (fsBridge && typeof fsBridge.fetchTop1 === "function") {
+            const rows = await withTimeout(fsBridge.fetchTop1(), LB_TIMEOUT_MS);
+            const clean = normalizeEntries(rows || []);
+            if (clean.length > 0) {
+              top1 = clean[0];
+            } else if (Array.isArray(rows) && rows.length === 0) {
+              top1 = null;
+            }
+          }
+        } catch (_) {}
+        return top1;
+      }
+
+      async function finishRun() {
         reviveModal.classList.remove("active");
         state.phase = "end";
 
         const rank = getRankTitle(state.level);
-        const totalSec = (state.totalElapsedMs / 1000).toFixed(2);
+        const totalMs = Math.round(state.totalElapsedMs);
+        const totalSec = (totalMs / 1000).toFixed(2);
 
         endRank.textContent = rank;
         endPlayer.textContent = state.playerName
@@ -2207,11 +2490,39 @@
         endLevel.textContent = String(state.level);
         endTime.textContent = `${totalSec}s`;
 
-        state.lastRunId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        const runId = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
+        state.lastRunId = runId;
         state.remoteDocCreated = false;
+        state.claimedEntry = null;
+        btnViewEngraved.style.display = "none";
         endNameInput.value = state.playerName;
 
+        if (state.playerName) {
+          updateSubmitButtonUI("CHECKING...", false);
+        } else {
+          state.scoreSubmitted = false;
+          updateSubmitButtonUI("SUBMIT", false);
+        }
+
         setScreen("end");
+
+        // Check if this run reached #1 on the leaderboard
+        const top1 = await fetchCurrentTop1();
+        if (state.phase !== "end" || state.lastRunId !== runId || isEventExpired()) {
+          return;
+        }
+
+        if (beatsTopEntry(state.level, totalMs, top1)) {
+          claimScoreLine.textContent = `LEVEL ${String(state.level).padStart(2, "0")} • ${(totalMs / 1000).toFixed(3)}s`;
+          claimNameInput.value = state.playerName;
+          claimWordInput.value = "";
+          championClaimModal.classList.add("active");
+          setTimeout(() => {
+            if (claimNameInput.value.trim()) claimWordInput.focus();
+            else claimNameInput.focus();
+          }, 80);
+          return;
+        }
 
         if (state.playerName) {
           state.scoreSubmitted = true;
@@ -2220,11 +2531,8 @@
             id: state.lastRunId,
             name: state.playerName,
             level: state.level,
-            timeMs: Math.round(state.totalElapsedMs)
+            timeMs: totalMs
           });
-        } else {
-          state.scoreSubmitted = false;
-          updateSubmitButtonUI("SUBMIT", false);
         }
       }
 
@@ -2251,12 +2559,17 @@
         syncPlayerName(typed);
         state.scoreSubmitted = true;
         updateSubmitButtonUI("SAVED ✓", true);
-        pendingSubmit = submitScore({
+        const entry = {
           id: state.lastRunId,
           name: typed,
           level: state.level,
           timeMs: Math.round(state.totalElapsedMs)
-        });
+        };
+        if (state.claimedEntry && state.claimedEntry.proofWord) {
+          entry.proofWord = state.claimedEntry.proofWord;
+          state.claimedEntry = entry;
+        }
+        pendingSubmit = submitScore(entry);
         if (showFeedback) {
           showToast(`Submitted as ${typed}!`);
         }
@@ -2297,7 +2610,8 @@
             id: String(item.id || ""),
             name,
             level: Math.floor(level),
-            timeMs: Math.round(timeMs)
+            timeMs: Math.round(timeMs),
+            proofWord: item.proofWord ? String(item.proofWord).trim().slice(0, 18) : ""
           });
         }
         clean.sort((a, b) => b.level - a.level || a.timeMs - b.timeMs);
@@ -2930,12 +3244,442 @@
 
         ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
         ctx.font = `700 22px ${monoFont}`;
-        ctx.fillText("PLAY BEFORE 11:59 PM TONIGHT", W / 2, 1745);
+        ctx.fillText("PLAY BEFORE 12:00 AM MIDNIGHT", W / 2, 1745);
 
         return new Promise((resolve) => {
           canvas.toBlob((blob) => resolve(blob), "image/png");
         });
       }
+
+      // =========================================================
+      // ENGRAVED #1 PLAQUE & PUBLISHED WINNER CARD (1080x1440 PNG)
+      // =========================================================
+      async function generateEngravedCard(info) {
+        const W = 1080;
+        const H = 1440;
+        const canvas = document.createElement("canvas");
+        canvas.width = W;
+        canvas.height = H;
+        const ctx = canvas.getContext("2d");
+        const monoFont = 'Consolas, Menlo, "Courier New", monospace';
+        const sansFont = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
+
+        // Brushed obsidian metal base
+        const metalBg = ctx.createLinearGradient(0, 0, W, H);
+        metalBg.addColorStop(0, "#0b0c14");
+        metalBg.addColorStop(0.5, "#141624");
+        metalBg.addColorStop(1, "#07080e");
+        ctx.fillStyle = metalBg;
+        ctx.fillRect(0, 0, W, H);
+
+        // Warm brushed-gold spotlight
+        const sheen = ctx.createRadialGradient(W * 0.5, H * 0.36, 40, W * 0.5, H * 0.36, 620);
+        sheen.addColorStop(0, "rgba(255, 212, 71, 0.16)");
+        sheen.addColorStop(0.6, "rgba(0, 240, 255, 0.05)");
+        sheen.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = sheen;
+        ctx.fillRect(0, 0, W, H);
+
+        // Horizontal brushed-metal micro grooves
+        ctx.fillStyle = "rgba(255, 255, 255, 0.018)";
+        for (let y = 0; y < H; y += 4) {
+          ctx.fillRect(0, y, W, 1);
+        }
+
+        // Beveled engraved double metallic frame (shadow + highlight)
+        ctx.save();
+        drawRoundedRect(ctx, 48, 48, W - 96, H - 96, 36);
+        ctx.strokeStyle = "#3f2c09";
+        ctx.lineWidth = 10;
+        ctx.stroke();
+
+        drawRoundedRect(ctx, 52, 52, W - 104, H - 104, 34);
+        const frameGrad = ctx.createLinearGradient(50, 50, W - 50, H - 50);
+        frameGrad.addColorStop(0, "#fff2b2");
+        frameGrad.addColorStop(0.35, "#ffd447");
+        frameGrad.addColorStop(0.7, "#b68317");
+        frameGrad.addColorStop(1, "#ffd447");
+        ctx.strokeStyle = frameGrad;
+        ctx.lineWidth = 4;
+        ctx.stroke();
+
+        drawRoundedRect(ctx, 74, 74, W - 148, H - 148, 26);
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.35)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+
+        // Corner engraved rivets
+        const rivets = [[96, 96], [W - 96, 96], [96, H - 96], [W - 96, H - 96]];
+        rivets.forEach(([rx, ry]) => {
+          ctx.beginPath();
+          ctx.arc(rx, ry, 11, 0, Math.PI * 2);
+          ctx.fillStyle = "#18140b";
+          ctx.fill();
+          ctx.strokeStyle = "#ffd447";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(rx - 5, ry);
+          ctx.lineTo(rx + 5, ry);
+          ctx.stroke();
+        });
+
+        ctx.textAlign = "center";
+
+        // Header Ribbon
+        const badgeText = info.isFinalWinner
+          ? "OFFICIAL 2027 WINNER"
+          : "CURRENT FIRST PLACE";
+        const subText = info.isFinalWinner
+          ? "MIDNIGHT 2027  •  FINAL VERIFIED CHAMPION"
+          : "MIDNIGHT 2027  •  LIVE #1 RECORD";
+
+        const ribW = 620;
+        const ribH = 66;
+        const ribX = (W - ribW) / 2;
+        const ribY = 122;
+        const ribGrad = ctx.createLinearGradient(ribX, ribY, ribX + ribW, ribY);
+        ribGrad.addColorStop(0, "#ffd447");
+        ribGrad.addColorStop(0.5, "#fff2b2");
+        ribGrad.addColorStop(1, "#ffd447");
+        ctx.fillStyle = ribGrad;
+        drawRoundedRect(ctx, ribX, ribY, ribW, ribH, 33);
+        ctx.fill();
+
+        ctx.fillStyle = "#08080e";
+        ctx.font = `900 30px ${monoFont}`;
+        ctx.fillText(badgeText, W / 2, ribY + 44);
+
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText(subText, W / 2, 232);
+
+        // Recessed Engraved Nameplate
+        const plateX = 108;
+        const plateY = 278;
+        const plateW = W - 216;
+        const plateH = 260;
+
+        ctx.save();
+        drawRoundedRect(ctx, plateX, plateY, plateW, plateH, 24);
+        ctx.fillStyle = "#06070d";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.55)";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        // Inner bevel shadow at top + catch-light at bottom
+        drawRoundedRect(ctx, plateX + 6, plateY + 6, plateW - 12, plateH - 12, 20);
+        ctx.strokeStyle = "rgba(0, 0, 0, 0.85)";
+        ctx.lineWidth = 4;
+        ctx.stroke();
+        ctx.restore();
+
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText("ENGRAVED IN HONOR OF", W / 2, plateY + 56);
+
+        const cleanName = (info.name || "CHAMPION").toUpperCase();
+        let nameSize = 86;
+        if (cleanName.length > 9) nameSize = 68;
+        else if (cleanName.length > 6) nameSize = 76;
+
+        // Chiseled metallic gold text (dark top-left chisel shadow + bright gold face)
+        ctx.font = `900 ${nameSize}px ${sansFont}`;
+        ctx.fillStyle = "#2b1d04";
+        ctx.fillText(cleanName, W / 2 - 2, plateY + 162 - 2, plateW - 60);
+        ctx.fillStyle = "#fff1ad";
+        ctx.fillText(cleanName, W / 2 + 1, plateY + 162 + 1, plateW - 60);
+        ctx.fillStyle = "#ffd447";
+        ctx.fillText(cleanName, W / 2, plateY + 162, plateW - 60);
+
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = `700 24px ${monoFont}`;
+        ctx.fillText(`RANK: ${getRankTitle(info.level).toUpperCase()}`, W / 2, plateY + 220);
+
+        // Engraved Stats Plates (Level + Exact Millisecond Time)
+        const statY = 582;
+        const statH = 225;
+        const statGap = 28;
+        const statW = (W - 216 - statGap) / 2;
+        const sLeftX = 108;
+        const sRightX = sLeftX + statW + statGap;
+        const exactSec = (Number(info.timeMs || 0) / 1000).toFixed(3);
+
+        [
+          { x: sLeftX, lbl: "LEVEL REACHED", val: String(info.level).padStart(2, "0"), color: "#ffd447", size: 108 },
+          { x: sRightX, lbl: "EXACT TIME", val: `${exactSec}s`, color: "#00f0ff", size: 68 }
+        ].forEach((box) => {
+          drawRoundedRect(ctx, box.x, statY, statW, statH, 22);
+          ctx.fillStyle = "#070810";
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255, 212, 71, 0.38)";
+          ctx.lineWidth = 2;
+          ctx.stroke();
+
+          ctx.fillStyle = "#8a94b8";
+          ctx.font = `700 22px ${monoFont}`;
+          ctx.fillText(box.lbl, box.x + statW / 2, statY + 56);
+
+          ctx.fillStyle = "#221805";
+          ctx.font = `900 ${box.size}px ${monoFont}`;
+          ctx.fillText(box.val, box.x + statW / 2 - 2, statY + 162 - 2, statW - 32);
+          ctx.fillStyle = box.color;
+          ctx.fillText(box.val, box.x + statW / 2, statY + 162, statW - 32);
+        });
+
+        // Engraved Proof Word Seal Box
+        const proofX = 108;
+        const proofY = 852;
+        const proofW = W - 216;
+        const proofH = 260;
+
+        drawRoundedRect(ctx, proofX, proofY, proofW, proofH, 24);
+        const proofGrad = ctx.createLinearGradient(proofX, proofY, proofX + proofW, proofY + proofH);
+        proofGrad.addColorStop(0, "#0d0b06");
+        proofGrad.addColorStop(0.5, "#17130a");
+        proofGrad.addColorStop(1, "#090a10");
+        ctx.fillStyle = proofGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#ffd447";
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#ffd447";
+        ctx.font = `700 22px ${monoFont}`;
+        ctx.fillText("✦  ENGRAVED PROOF WORD  ✦", W / 2, proofY + 56);
+
+        const wordText = (info.proofWord || "UNCLAIMED").toUpperCase();
+        let wordSize = 72;
+        if (wordText.length > 13) wordSize = 50;
+        else if (wordText.length > 9) wordSize = 58;
+
+        ctx.font = `900 ${wordSize}px ${monoFont}`;
+        ctx.fillStyle = "#261a04";
+        ctx.fillText(wordText, W / 2 - 2, proofY + 150 - 2, proofW - 60);
+        ctx.fillStyle = "#fff6cc";
+        ctx.fillText(wordText, W / 2, proofY + 150, proofW - 60);
+
+        // Engraved underline
+        ctx.strokeStyle = "rgba(255, 212, 71, 0.5)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(proofX + 110, proofY + 180);
+        ctx.lineTo(proofX + proofW - 110, proofY + 180);
+        ctx.stroke();
+
+        ctx.fillStyle = "#8a94b8";
+        ctx.font = `700 20px ${monoFont}`;
+        ctx.fillText(
+          info.isFinalWinner
+            ? "VERIFIED BY MIDNIGHT 2027 AT 12:00 AM"
+            : "VALID AS PROOF IF #1 HOLDS AT 12:00 AM",
+          W / 2,
+          proofY + 222
+        );
+
+        // Footer site & timestamp
+        ctx.fillStyle = "#00f0ff";
+        ctx.font = `900 34px ${monoFont}`;
+        ctx.fillText(SITE_HOST, W / 2, 1230);
+
+        ctx.fillStyle = "rgba(255, 212, 71, 0.72)";
+        ctx.font = `700 20px ${monoFont}`;
+        ctx.fillText(
+          info.isFinalWinner ? "OFFICIAL 2027 EDITION  •  VERIFIED" : "NEW YEAR'S EVE 2026  •  MIDNIGHT 2027",
+          W / 2,
+          1285
+        );
+
+        return new Promise((resolve) => {
+          canvas.toBlob((blob) => resolve(blob), "image/png");
+        });
+      }
+
+      let activeEngravedBlob = null;
+      let activeEngravedUrl = "";
+      let activeEngravedFilename = "midnight-2027-first-place.png";
+
+      async function openEngravedModal(entry, isFinalWinner) {
+        const blob = await generateEngravedCard({
+          name: entry.name,
+          level: entry.level,
+          timeMs: entry.timeMs,
+          proofWord: entry.proofWord,
+          isFinalWinner
+        });
+        if (!blob) {
+          showToast("Could not generate engraved card");
+          return;
+        }
+        if (activeEngravedUrl) URL.revokeObjectURL(activeEngravedUrl);
+        activeEngravedBlob = blob;
+        activeEngravedUrl = URL.createObjectURL(blob);
+        activeEngravedFilename = isFinalWinner
+          ? "midnight-2027-official-winner.png"
+          : `midnight-2027-rank1-${entry.name.toLowerCase().replace(/[^a-z0-9]/g, "") || "champ"}.png`;
+
+        engravedBadge.textContent = isFinalWinner ? "🏆 OFFICIAL 2027 WINNER" : "✦ CURRENT FIRST PLACE";
+        engravedTitle.textContent = isFinalWinner ? "OFFICIAL WINNER CARD" : "YOUR ENGRAVED CARD";
+        engravedPreviewImg.src = activeEngravedUrl;
+        engravedCardModal.classList.add("active");
+      }
+
+      claimForm.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const name = claimNameInput.value.trim().slice(0, 12);
+        const word = claimWordInput.value.trim().slice(0, 18);
+        if (!name || !word) {
+          showToast("Enter your name and proof word!");
+          return;
+        }
+
+        btnClaimSubmit.disabled = true;
+        try {
+          syncPlayerName(name);
+          const entry = {
+            id: state.lastRunId,
+            name,
+            level: state.level,
+            timeMs: Math.round(state.totalElapsedMs),
+            proofWord: word
+          };
+          state.scoreSubmitted = true;
+          state.claimedEntry = entry;
+          updateSubmitButtonUI("SAVED ✓", true);
+          btnViewEngraved.style.display = "";
+          pendingSubmit = submitScore(entry);
+          await pendingSubmit.catch(() => {});
+
+          championClaimModal.classList.remove("active");
+          await openEngravedModal(entry, false);
+        } finally {
+          btnClaimSubmit.disabled = false;
+        }
+      });
+
+      btnClaimSkip.addEventListener("click", () => {
+        championClaimModal.classList.remove("active");
+        if (state.playerName && !state.scoreSubmitted) {
+          state.scoreSubmitted = true;
+          updateSubmitButtonUI("SAVED ✓", true);
+          pendingSubmit = submitScore({
+            id: state.lastRunId,
+            name: state.playerName,
+            level: state.level,
+            timeMs: Math.round(state.totalElapsedMs)
+          });
+        } else if (!state.playerName) {
+          updateSubmitButtonUI("SUBMIT", false);
+        }
+      });
+
+      btnViewEngraved.addEventListener("click", () => {
+        if (state.claimedEntry) {
+          openEngravedModal(state.claimedEntry, false);
+        }
+      });
+
+      btnEngravedDownload.addEventListener("click", () => {
+        if (!activeEngravedBlob) return;
+        downloadBlob(activeEngravedBlob, activeEngravedFilename);
+        showToast("Engraved Card downloaded!");
+      });
+
+      btnEngravedShare.addEventListener("click", async () => {
+        if (!activeEngravedBlob) return;
+        const file = new File([activeEngravedBlob], activeEngravedFilename, { type: "image/png" });
+        const text = `I just claimed #1 on MIDNIGHT 2027! Verify at ${SITE_URL}`;
+        const payloads = [
+          { title: "MIDNIGHT 2027 #1 Card", text, url: SITE_URL, files: [file] },
+          { title: "MIDNIGHT 2027 #1 Card", text, files: [file] }
+        ];
+        await shareWithPayloads(payloads, { blob: activeEngravedBlob, file, fileName: activeEngravedFilename }, SITE_URL, text);
+      });
+
+      btnEngravedClose.addEventListener("click", () => {
+        engravedCardModal.classList.remove("active");
+      });
+
+      // =========================================================
+      // PUBLISH OFFICIAL WINNER AT 12:00 AM JAN 1, 2027
+      // =========================================================
+      let finalWinnerBlob = null;
+      let finalWinnerUrl = "";
+      let finalWinnerEntry = null;
+
+      async function publishFinalWinner() {
+        cancelAnimationFrame(state.rafId);
+        state.lockedInput = true;
+        if (state.phase === "playing" || state.phase === "revive") {
+          state.phase = "ended";
+        }
+        reviveModal.classList.remove("active");
+        championClaimModal.classList.remove("active");
+        engravedCardModal.classList.remove("active");
+        setScreen("winner");
+
+        winnerMeta.textContent = "FETCHING OFFICIAL 2027 CHAMPION...";
+        await pendingSubmit.catch(() => {});
+        const { entries } = await fetchLeaderboard();
+        const winner = entries[0] || null;
+        finalWinnerEntry = winner;
+
+        if (!winner) {
+          winnerMeta.textContent = "NO SCORES RECORDED BEFORE 12:00 AM";
+          return;
+        }
+
+        const exactSec = (winner.timeMs / 1000).toFixed(3);
+        const proofLabel = winner.proofWord ? ` • WORD: ${winner.proofWord.toUpperCase()}` : "";
+        winnerMeta.textContent = `${winner.name.toUpperCase()} • LVL ${String(winner.level).padStart(2, "0")} • ${exactSec}s${proofLabel}`;
+
+        const blob = await generateEngravedCard({
+          name: winner.name,
+          level: winner.level,
+          timeMs: winner.timeMs,
+          proofWord: winner.proofWord || "UNCLAIMED",
+          isFinalWinner: true
+        });
+        if (blob) {
+          if (finalWinnerUrl) URL.revokeObjectURL(finalWinnerUrl);
+          finalWinnerBlob = blob;
+          finalWinnerUrl = URL.createObjectURL(blob);
+          winnerCardImg.src = finalWinnerUrl;
+          winnerCardImg.style.display = "block";
+        }
+      }
+
+      btnWinnerDownload.addEventListener("click", () => {
+        if (!finalWinnerBlob) {
+          showToast("Winner card not ready yet");
+          return;
+        }
+        downloadBlob(finalWinnerBlob, "midnight-2027-official-winner.png");
+        showToast("Official Winner Card downloaded!");
+      });
+
+      btnWinnerShare.addEventListener("click", async () => {
+        const w = finalWinnerEntry;
+        const text = w
+          ? `OFFICIAL MIDNIGHT 2027 WINNER: ${w.name.toUpperCase()} (Level ${w.level}, ${(w.timeMs / 1000).toFixed(3)}s)! Verify at ${SITE_URL}`
+          : `MIDNIGHT 2027 Official Winner published at ${SITE_URL}`;
+        if (finalWinnerBlob) {
+          const file = new File([finalWinnerBlob], "midnight-2027-official-winner.png", { type: "image/png" });
+          const payloads = [
+            { title: "Official 2027 Winner", text, url: SITE_URL, files: [file] },
+            { title: "Official 2027 Winner", text, files: [file] }
+          ];
+          await shareWithPayloads(payloads, { blob: finalWinnerBlob, file, fileName: "midnight-2027-official-winner.png" }, SITE_URL, text);
+        } else {
+          await shareWithPayloads([{ title: "Official 2027 Winner", text, url: SITE_URL }], null, SITE_URL, text);
+        }
+      });
+
+      btnWinnerLb.addEventListener("click", openLeaderboard);
+
+      updateEventCountdown();
 
       btnStory.addEventListener("click", async () => {
         btnStory.disabled = true;
